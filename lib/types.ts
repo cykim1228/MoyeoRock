@@ -13,8 +13,8 @@ export type SlotKey = string; // "YYYY-MM-DD@HH" — HH는 0~23 (2자리)
 export type Granularity = 'hour' | 'date';
 
 /**
- * 응답자가 선택한 표시 방식.
- * - 'available'  : availableSlots에 명시한 셀만 가능 vote, 그 외 셀은 미응답
+ * 응답자가 선택한 표시 방식 (두 모드 완전 대칭).
+ * - 'available'  : availableSlots에 명시한 셀만 가능 vote, 그 외 active 셀은 자동 불가 vote
  * - 'unavailable': unavailableSlots에 명시한 셀만 불가 vote, 그 외 active 셀은 자동 가능 vote
  *
  * 자동 보완은 lib/score.ts:aggregateSlots 에서 mode 기준으로 처리한다.

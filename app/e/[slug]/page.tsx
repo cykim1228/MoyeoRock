@@ -359,7 +359,9 @@ function EventPageInner() {
   const best = pickBestSlots(stats, 3);
 
   // 가능/불가 양쪽 카운터 — 사용자가 현재 모드에서 명시적으로 칠한 셀 수.
-  // 'unavailable' 모드일 때 자동 가능 셀 수는 active 슬롯 - 불가 셀 수.
+  // 두 모드 완전 대칭:
+  //  - 'unavailable' 모드일 때 자동 가능 셀 수 = active 슬롯 - 불가 셀 수
+  //  - 'available' 모드일 때 자동 불가 셀 수 = active 슬롯 - 가능 셀 수
   // 'date' granularity는 시간대가 무의미하므로 active 슬롯 = 날짜 수 (각 날짜 1슬롯)
   const isDateMode = event.granularity === 'date';
   const totalActiveSlots = isDateMode
@@ -371,6 +373,10 @@ function EventPageInner() {
   const autoAvailableCount =
     mode === 'unavailable'
       ? Math.max(0, totalActiveSlots - unavailableCount)
+      : 0;
+  const autoUnavailableCount =
+    mode === 'available'
+      ? Math.max(0, totalActiveSlots - availableCount)
       : 0;
 
   const totalDays = expandDateRange(event.dateStart, event.dateEnd).length;
@@ -593,19 +599,24 @@ function EventPageInner() {
                   aria-label={
                     mode === 'unavailable'
                       ? `불가 ${unavailableCount}개 (현재 표시 중)`
-                      : `불가 ${unavailableCount}개`
+                      : `자동 불가 ${autoUnavailableCount}개`
                   }
                 >
                   <span aria-hidden>불가</span>
-                  <span className="font-mono tabular-nums">{unavailableCount}</span>
+                  <span className="font-mono tabular-nums">
+                    {mode === 'unavailable' ? unavailableCount : autoUnavailableCount}
+                  </span>
+                  {mode === 'available' && autoUnavailableCount > 0 && (
+                    <span className="text-[10px] text-muted ml-0.5">자동</span>
+                  )}
                 </span>
               </div>
             </div>
 
-            {/* 모드별 안내 카피 — 사용자 멘탈 모델 정합 */}
+            {/* 모드별 안내 카피 — 사용자 멘탈 모델 정합 (두 모드 완전 대칭) */}
             <p className="text-xs text-muted -mt-2 px-1">
               {mode === 'available'
-                ? `체크한 ${isDateMode ? '날짜' : '칸'}만 가능 ${unitLabel}으로 카운트돼요. ${isDateMode ? '비워둔 날짜' : '비워둔 칸'}은 미응답이에요.`
+                ? `체크한 ${isDateMode ? '날짜' : '칸'}만 가능 ${unitLabel}으로 카운트돼요. ${isDateMode ? '비워둔 날짜' : '비워둔 칸'}은 자동으로 불가 처리돼요.`
                 : `체크한 ${isDateMode ? '날짜' : '칸'}은 안 되는 ${unitLabel}이에요. ${isDateMode ? '나머지 날짜' : '나머지 칸'}은 자동으로 가능 처리돼요.`}
             </p>
 

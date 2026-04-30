@@ -97,6 +97,11 @@ export interface InsertEventArgs {
 /** PK(slug) 충돌 시 'SLUG_TAKEN' 식별자 throw */
 export async function insertEvent(args: InsertEventArgs): Promise<void> {
   const now = new Date();
+  // 'date' granularity 안전망: validation을 통과해도 한 번 더 timeStart=0, timeEnd=1로 강제.
+  // expandHours(0, 1) === [0] → 각 날짜에 단일 슬롯(`@00`). 점수 동점 시 첫날 0/1/2시 독점 방지.
+  const isDate = args.granularity === 'date';
+  const timeStart = isDate ? 0 : args.timeStart;
+  const timeEnd = isDate ? 1 : args.timeEnd;
   try {
     await prisma.event.create({
       data: {
@@ -105,8 +110,8 @@ export async function insertEvent(args: InsertEventArgs): Promise<void> {
         dateStart: dateOnly(args.dateStart),
         dateEnd: dateOnly(args.dateEnd),
         excludedDates: args.excludedDates,
-        timeStart: args.timeStart,
-        timeEnd: args.timeEnd,
+        timeStart,
+        timeEnd,
         granularity: args.granularity,
         accessPasswordHash: args.accessPasswordHash,
         adminPasswordHash: args.adminPasswordHash,

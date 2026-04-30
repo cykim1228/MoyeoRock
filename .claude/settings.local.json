@@ -17,7 +17,16 @@
       "Bash(curl -s -o /dev/null -w \"Status: %{http_code}\\\\n\" \"http://localhost:3000/\")",
       "Bash(npx prisma *)",
       "Bash(tasklist)",
-      "Bash(netstat -ano)"
+      "Bash(netstat -ano)",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" http://localhost:3000/)",
+      "Bash(curl -s http://localhost:3000/_next/static/css/ -o /dev/null -w \"css path probe %{http_code}\\\\n\")",
+      "Bash(curl -s http://localhost:3000/)",
+      "Bash(curl -s \"http://localhost:3000/_next/static/chunks/app_globals_0jn8.0u.css\")",
+      "Bash(curl -s \"http://localhost:3000/?_t=$\\(date +%s\\)\")",
+      "Bash(curl -s \"http://localhost:3000/_next/static/chunks/app_globals_0jn8.0u.css?_t=$\\(date +%s\\)\")",
+      "Bash(taskkill /PID 37872 /F)",
+      "Bash(cmd //c \"taskkill /F /PID 37872\")",
+      "Bash(taskkill //F //PID 18240 //PID 11824)"
     ]
   }
 }

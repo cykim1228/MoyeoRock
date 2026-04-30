@@ -37,9 +37,11 @@ export const CreateEventSchema = z.object({
   accessPassword: z.string().optional().or(z.literal('')),
   adminPassword: z.string().min(1, '관리 비밀번호를 입력해주세요').max(72, '비밀번호는 72자까지 가능해요'),
 }).transform((d) => {
-  // 'date' granularity: timeStart=0, timeEnd=24로 정규화 (입력값 무시)
+  // 'date' granularity: timeStart=0, timeEnd=1로 정규화 (입력값 무시).
+  // 각 날짜에 슬롯 1개(`YYYY-MM-DD@00`)만 존재해야 score/aggregateSlots 동점 정렬이
+  // 첫날 0/1/2시로 쏠리지 않는다. expandHours(0, 1) === [0].
   if (d.granularity === 'date') {
-    return { ...d, timeStart: 0, timeEnd: 24 };
+    return { ...d, timeStart: 0, timeEnd: 1 };
   }
   return d;
 }).refine((d) => d.timeStart < d.timeEnd, {

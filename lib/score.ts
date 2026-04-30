@@ -21,8 +21,10 @@ export interface ResponseAggInput {
 
 // 모든 활성 슬롯에 대한 집계 결과 (응답 0이어도 슬롯은 모두 채움)
 //
-// 모드별 집계 의미:
-//  - mode === 'available'   : availableSlots에 명시한 셀만 +1 가능. 그 외 셀은 미응답.
+// 모드별 집계 의미 (두 모드 완전 대칭):
+//  - mode === 'available'   : availableSlots에 명시한 셀만 +1 가능.
+//                              그리고 (active 슬롯 − availableSlots) 전부에 +1 불가 자동 보완.
+//                              사용자 멘탈 모델: "가능한 시간만 표시했으면 나머지는 안 되는 시간"
 //  - mode === 'unavailable' : unavailableSlots에 명시한 셀만 +1 불가.
 //                              그리고 (active 슬롯 − unavailableSlots) 전부에 +1 가능 자동 보완.
 //                              사용자 멘탈 모델: "안 되는 시간만 표시했으면 나머지는 가능"
@@ -38,7 +40,7 @@ export function aggregateSlots(opts: {
   const hours = expandHours(opts.timeStart, opts.timeEnd);
 
   const stats = new Map<SlotKey, SlotStat>();
-  // active 슬롯 키 목록 — 'unavailable' 모드 자동 보완에서 재사용
+  // active 슬롯 키 목록 — 두 모드 자동 보완에서 재사용 (양쪽 대칭)
   const activeSlotKeys: SlotKey[] = [];
   for (const d of dates) {
     for (const h of hours) {
@@ -76,22 +78,25 @@ export function aggregateSlots(opts: {
         stat.availableNames.push(r.name);
       }
     } else {
-      // 'available' 모드 (기본): availableSlots에 명시한 셀만 +1.
-      // 빈 칸은 미응답 — 점수에 영향 없음.
+      // 'available' 모드 (기본): availableSlots에 명시한 셀만 +1 가능.
+      // 1) 명시한 가능 셀: +1 available
+      const availSet = new Set(r.availableSlots);
       for (const s of r.availableSlots) {
         const stat = stats.get(s);
         if (!stat) continue;
         stat.available += 1;
         stat.availableNames.push(r.name);
       }
-      // unavailableSlots는 'available' 모드에서 빈 배열로 들어오는 것이 정책이지만
-      // 레거시/방어적으로 들어오면 그대로 카운트
-      for (const s of r.unavailableSlots) {
+      // 2) 자동 불가 보완: active 슬롯 - 가능 셀 = 불가 셀 (모드 대칭)
+      for (const s of activeSlotKeys) {
+        if (availSet.has(s)) continue;
         const stat = stats.get(s);
         if (!stat) continue;
         stat.unavailable += 1;
         stat.unavailableNames.push(r.name);
       }
+      // unavailableSlots는 'available' 모드에서 빈 배열로 들어오는 것이 정책.
+      // 자동 불가 보완으로 이미 모든 비-가능 셀을 카운트했으므로 추가 처리 불필요.
     }
   }
 

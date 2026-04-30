@@ -11,6 +11,7 @@ import {
 import { aggregateSlots, type SlotStat } from '@/lib/score';
 import type { Granularity, ResponseMode, ResponsePublic, SlotKey } from '@/lib/types';
 import { CellTooltip, type CellTooltipData } from './CellTooltip';
+import { HorizontalScrollOverlay } from './HorizontalScrollOverlay';
 
 interface HeatmapProps {
   dateStart: string;
@@ -132,7 +133,7 @@ export function Heatmap({
   //  - mode === 'available'  : 명시 가능 셀 → 색칠, (active − 가능) → 빗금 (불가 의도로 시각화)
   //  - mode === 'unavailable': (active − 불가) → 색칠 (자동 가능), 명시 불가 셀 → 빗금
   // 결과적으로 강조 ON 동안에는 active 셀 전부가 색칠/빗금 둘 중 하나에 빠짐없이 들어감.
-  // ※ 시각 표시 전용 보정. lib/score.ts:aggregateSlots 점수 집계는 무관(미응답 셀은 점수 미반영).
+  // ※ lib/score.ts:aggregateSlots 도 두 모드 대칭 자동 보완을 수행하므로 강조 ON/OFF 모두 의미 일치.
   const hAvail = React.useMemo(() => {
     if (!highlight) return new Set<SlotKey>();
     if (highlightMode === 'unavailable') {
@@ -233,9 +234,15 @@ export function Heatmap({
   const timeColW = 56;
   const headerH = 40;
 
+  // 가로 스크롤 컨테이너 ref — 좌우 이동 버튼/edge fade 용
+  const scrollRef = React.useRef<HTMLDivElement | null>(null);
+
   return (
     <div className="relative">
-      <div className="overflow-x-auto rounded-lg border border-border bg-bg">
+      <div
+        ref={scrollRef}
+        className="timegrid-scroll rounded-lg border border-border bg-bg"
+      >
         <div
           className="relative"
           style={{
@@ -396,6 +403,9 @@ export function Heatmap({
           ))}
         </div>
       </div>
+
+      {/* 좌/우 이동 버튼 + edge fade (sibling — 부모는 relative) */}
+      <HorizontalScrollOverlay scrollRef={scrollRef} />
 
       <CellTooltip
         id="cell-tooltip"

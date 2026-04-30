@@ -98,3 +98,9 @@ MoyeoLock/                          # 로컬 폴더명. 깃 레포는 MoyeoRock�
 | 2026-05-01 | 이벤트 granularity('hour'\|'date') 추가 (날짜만 모드) + 참여자 강조 색을 secondary 계열로 분리 | prisma/, lib/{types,validation,repo,serialize}.ts, app/new/, app/e/[slug]/, components/{TimeGrid,Heatmap,ParticipantList,BestTimeCard,CellTooltip,new-flow}/* | 시간대 무관 날짜 약속 수요 + 가능 vote 색(주황)과 강조 색의 시각 충돌 분리 |
 | 2026-04-30 | 참여자 강조 시 가능 셀 색칠 + 불가 셀 빗금 표시, 자기 자신도 강조 선택 가능 | components/{Heatmap,ParticipantList}.tsx, app/globals.css | 강조 대상자의 응답 전체(가능/불가)가 보여야 의미가 분명. 자기 자신도 본인 응답 시각 확인 수요 |
 | 2026-04-30 | 참여자 강조 시 모드 대칭 (available/unavailable 모두 색칠+빗금) + 강조 중 기존 vote 색 숨김 | components/Heatmap.tsx | 강조 시각 일관성 + 한 사람 응답에 집중되도록 다른 응답 시각 차폐 |
+| 2026-04-30 | 'date' granularity 이벤트의 timeEnd 를 24→1 로 정규화하여 첫날 24시간이 1·2·3순위를 독점하던 집계 버그 수정 | lib/validation.ts, lib/repo.ts, prisma/migrations/ | granularity='date' 이벤트가 timeEnd=24 로 저장되어 expandHours 가 각 날짜에 24슬롯을 active 로 만들면서 점수 동점 시 정렬이 첫날 0/1/2시로 모임 |
+| 2026-04-30 | TimeGrid/Heatmap 하단에 항시 보이는 가로 스크롤바 추가 — 모바일에서 우측 잘림 영역으로 스크롤 시 의도치 않게 셀이 선택되던 문제 완화 | components/{TimeGrid,Heatmap}.tsx, app/globals.css | 모바일 paint 영역과 스크롤 영역 분리 + 스크롤 단서 시각화 |
+| 2026-04-30 | 응답 모드 완전 대칭 — 'available' 응답자의 (active − availableSlots) 도 자동 불가로 집계. 스크롤바 디자인 폴리싱 | lib/score.ts, components/ModeSelector.tsx, app/e/[slug]/page.tsx, app/globals.css | 두 모드의 의미가 대칭이어야 한다는 사용자 멘탈 모델 정합 + 스크롤바 톤다운 |
+| 2026-04-30 | 스크롤바 두께 확대(8→14px) + 모여락 톤 그라데이션 디자인 — 모바일 터치 친화 | app/globals.css | 모바일에서 손가락으로 스크롤바 잡기 어려운 문제 + 시각 정돈 |
+| 2026-04-30 | TimeGrid/Heatmap 좌우 스크롤 이동 버튼 + edge fade 추가 — 모바일에서 시스템 스크롤바 두께 변경이 OS 차원에서 막히는 한계 우회 | components/TimeGrid.tsx, components/Heatmap.tsx, components/HorizontalScrollOverlay.tsx (신규) | iOS/Android 네이티브 스크롤바 커스터마이징 무시로 모바일에서 스크롤 단서 부족 |
+| 2026-04-30 | HorizontalScrollOverlay 좌우 버튼을 원형 floating → 그리드 전체 높이 세로 스트립으로 확장 | components/HorizontalScrollOverlay.tsx | 모바일 터치 타겟 확대 + 시각 단서 강화 |

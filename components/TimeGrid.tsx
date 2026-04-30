@@ -2,6 +2,7 @@
 import * as React from 'react';
 import { activeDates, expandHours, formatDateLabel, formatHourLabel, makeSlotKey } from '@/lib/dates';
 import type { Granularity, SlotKey } from '@/lib/types';
+import { HorizontalScrollOverlay } from './HorizontalScrollOverlay';
 
 export type Mode = 'available' | 'unavailable';
 
@@ -68,6 +69,8 @@ export function TimeGrid({
   const visitedRef = React.useRef<Set<SlotKey>>(new Set());
 
   const containerRef = React.useRef<HTMLDivElement | null>(null);
+  // 가로 스크롤 컨테이너(.timegrid-scroll) ref — 좌우 이동 버튼/edge fade 용
+  const scrollRef = React.useRef<HTMLDivElement | null>(null);
 
   // 단일 셀 적용 (paintMode에 따라 add/delete) — 변경 없을 시 no-op
   const applySlot = React.useCallback(
@@ -180,9 +183,12 @@ export function TimeGrid({
   return (
     <div className="relative">
       <div
-        className="overflow-x-auto rounded-lg border border-border bg-bg"
-        // 그리드 외곽은 세로 스크롤 허용 (페이지 스크롤). 셀 자체는 touch-action: none.
-        style={{ touchAction: 'pan-y' }}
+        ref={scrollRef}
+        className="timegrid-scroll rounded-lg border border-border bg-bg"
+        // 컨테이너: 가로 스크롤만 허용 (touch-action: pan-x via .timegrid-scroll).
+        // 셀(.timegrid-cell)은 touch-action: none 으로 paint 보장.
+        // 하단에 항시 보이는 가로 스크롤바로 모바일에서 우측 잘림 영역으로의 이동을 안내.
+        // + HorizontalScrollOverlay 가 좌/우 이동 버튼과 edge fade 를 겹쳐 띄움.
       >
         <div
           ref={containerRef}
@@ -245,14 +251,13 @@ export function TimeGrid({
                 const isAvail = available.has(slot);
                 const isUnavail = unavailable.has(slot);
 
-                // 셀 상태(시각) — 모드별 의미를 직관적으로:
+                // 셀 상태(시각) — 모드별 의미를 직관적으로 (두 모드 완전 대칭):
                 //  available 모드:
                 //   · 체크: bg-primary (가능)
-                //   · 빈 칸: bg-surface (미응답)
-                //   · 레거시 unavailable 표시(드물게): pattern-unavailable
+                //   · 빈 칸 = 자동 불가: 옅은 danger tint (사용자가 직접 칠한 게 아니라 자동 처리됨을 시각화)
                 //  unavailable 모드:
                 //   · 체크: bg-danger-soft + 빗금 (안 됨)
-                //   · 빈 칸 = 자동 가능: 옅은 primary tint (사용자가 직접 칠한 게 아니라 자동 처리됨을 시각화)
+                //   · 빈 칸 = 자동 가능: 옅은 primary tint
                 let bgClass = 'bg-surface';
                 let extraClass = '';
                 let inlineBg: string | undefined;
@@ -266,7 +271,10 @@ export function TimeGrid({
                     extraClass = 'pattern-unavailable';
                     title = '불가 (이전 응답)';
                   } else {
-                    title = '미응답';
+                    // 자동 불가 — 옅은 danger tint
+                    bgClass = '';
+                    inlineBg = 'rgba(217, 83, 79, 0.12)';
+                    title = '자동 불가';
                   }
                 } else {
                   if (isUnavail) {
@@ -311,6 +319,8 @@ export function TimeGrid({
           ))}
         </div>
       </div>
+      {/* 좌/우 이동 버튼 + edge fade (sibling — 부모는 relative) */}
+      <HorizontalScrollOverlay scrollRef={scrollRef} />
     </div>
   );
 }
