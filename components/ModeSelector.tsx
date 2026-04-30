@@ -1,7 +1,9 @@
 'use client';
 import * as React from 'react';
+import type { ResponseMode } from '@/lib/types';
 
-export type ResponseMode = 'available' | 'unavailable';
+// 호환 — 기존 import 경로(`@/components/ModeSelector`에서 type 가져오기) 보존.
+export type { ResponseMode };
 
 interface ModeSelectorProps {
   value: ResponseMode | null;
@@ -18,8 +20,8 @@ function ModeCard({ mode, selected, onSelect }: ModeCardProps) {
   const isAvailable = mode === 'available';
   const title = isAvailable ? '가능한 시간을 표시할게요' : '안 되는 시간을 표시할게요';
   const desc = isAvailable
-    ? '드래그로 가능한 시간을 칠해요'
-    : '드래그로 안 되는 시간을 칠해요';
+    ? '내가 시간 가능한 셀을 직접 체크. 체크 안 한 칸은 미응답이에요.'
+    : '안 되는 시간만 체크. 나머지 시간은 자동으로 가능 처리돼요.';
 
   return (
     <div

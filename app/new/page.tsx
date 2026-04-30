@@ -29,7 +29,7 @@ import {
   DRAFT_RESUME_WINDOW_MS,
   type DraftPayload,
 } from '@/components/new-flow/draftCache';
-import type { CreateEventInput } from '@/lib/types';
+import type { CreateEventInput, Granularity } from '@/lib/types';
 
 function clampStep(raw: string | null): number {
   const n = Number(raw);
@@ -56,6 +56,7 @@ function isStepValid(step: number, s: FormState): boolean {
     }
     case 3:
       return StepTimesSchema.safeParse({
+        granularity: s.granularity,
         timeStart: s.timeStart,
         timeEnd: s.timeEnd,
       }).success;
@@ -79,6 +80,7 @@ interface FormState {
   dateStart: string;
   dateEnd: string;
   excludedDates: string[];
+  granularity: Granularity;
   timeStart: number;
   timeEnd: number;
   slugMode: SlugMode;
@@ -92,6 +94,7 @@ const INITIAL_STATE: FormState = {
   dateStart: '',
   dateEnd: '',
   excludedDates: [],
+  granularity: 'hour',
   timeStart: 18,
   timeEnd: 22,
   slugMode: 'auto',
@@ -206,6 +209,7 @@ function NewEventInner() {
         dateStart: snapshot.dateStart,
         dateEnd: snapshot.dateEnd,
         excludedDates: snapshot.excludedDates,
+        granularity: snapshot.granularity,
         timeStart: snapshot.timeStart,
         timeEnd: snapshot.timeEnd,
         slugMode: snapshot.slugMode,
@@ -244,8 +248,9 @@ function NewEventInner() {
       dateStart: state.dateStart,
       dateEnd: state.dateEnd,
       excludedDates: state.excludedDates,
-      timeStart: state.timeStart,
-      timeEnd: state.timeEnd,
+      timeStart: state.granularity === 'date' ? 0 : state.timeStart,
+      timeEnd: state.granularity === 'date' ? 24 : state.timeEnd,
+      granularity: state.granularity,
       slug:
         state.slugMode === 'custom'
           ? state.slug.trim() || undefined
@@ -415,11 +420,13 @@ function NewEventInner() {
         )}
         {urlStep === 3 && (
           <Step3Times
+            granularity={state.granularity}
             timeStart={state.timeStart}
             timeEnd={state.timeEnd}
             onChange={(next) =>
               setState((s) => ({
                 ...s,
+                granularity: next.granularity,
                 timeStart: next.timeStart,
                 timeEnd: next.timeEnd,
               }))
@@ -449,6 +456,7 @@ function NewEventInner() {
             dateStart={state.dateStart}
             dateEnd={state.dateEnd}
             excludedDates={state.excludedDates}
+            granularity={state.granularity}
             timeStart={state.timeStart}
             timeEnd={state.timeEnd}
             slugMode={state.slugMode}

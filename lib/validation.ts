@@ -32,9 +32,16 @@ export const CreateEventSchema = z.object({
   excludedDates: z.array(dateStr).max(31).default([]),
   timeStart: z.number().int().min(0).max(23),
   timeEnd: z.number().int().min(1).max(24),
+  granularity: z.enum(['hour', 'date']).default('hour'),
   slug: z.string().regex(SLUG_REGEX, '영문/숫자/하이픈/밑줄, 3~32자').optional().or(z.literal('')),
   accessPassword: z.string().optional().or(z.literal('')),
   adminPassword: z.string().min(1, '관리 비밀번호를 입력해주세요').max(72, '비밀번호는 72자까지 가능해요'),
+}).transform((d) => {
+  // 'date' granularity: timeStart=0, timeEnd=24로 정규화 (입력값 무시)
+  if (d.granularity === 'date') {
+    return { ...d, timeStart: 0, timeEnd: 24 };
+  }
+  return d;
 }).refine((d) => d.timeStart < d.timeEnd, {
   message: '종료 시간은 시작 시간보다 늦어야 해요',
   path: ['timeEnd'],
@@ -49,6 +56,7 @@ export const CreateEventSchema = z.object({
 export const SubmitResponseSchema = z.object({
   name: z.string().trim().min(1, '이름을 입력해주세요').max(60, '이름은 60자까지 가능해요'),
   email: z.string().trim().toLowerCase().email('올바른 이메일을 입력해주세요').max(254),
+  mode: z.enum(['available', 'unavailable']),
   availableSlots: z.array(slotKey).max(31 * 24),
   unavailableSlots: z.array(slotKey).max(31 * 24),
 });
@@ -57,6 +65,7 @@ export const AccessPasswordSchema = z.object({
   accessPassword: z.string().min(1, '비밀번호를 입력해주세요'),
 });
 
+// granularity는 만든 후 변경 금지 (시간 데이터의 의미가 달라지므로 patch 스키마에서 제외)
 export const UpdateEventSchema = z.object({
   adminPassword: z.string().min(1, '관리 비밀번호를 입력해주세요'),
   patch: z.object({
@@ -101,12 +110,14 @@ export const StepDatesSchema = z
     path: ['dateEnd'],
   });
 
+// granularity 'date' 모드는 시간 검증을 스킵 (timeStart/timeEnd는 0/24로 강제됨)
 export const StepTimesSchema = z
   .object({
+    granularity: z.enum(['hour', 'date']).default('hour'),
     timeStart: z.number().int().min(0).max(23),
     timeEnd: z.number().int().min(1).max(24),
   })
-  .refine((d) => d.timeStart < d.timeEnd, {
+  .refine((d) => d.granularity === 'date' || d.timeStart < d.timeEnd, {
     message: '종료 시간은 시작 시간보다 늦어야 해요',
     path: ['timeEnd'],
   });

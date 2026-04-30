@@ -94,3 +94,7 @@ MoyeoLock/                          # 로컬 폴더명. 깃 레포는 MoyeoRock�
 | 2026-04-30 | 백엔드 mysql2(RDS MTVS_DB) → Prisma Postgres (Vercel Marketplace 무료) 전환 | package.json, prisma/, lib/{db→prisma,repo}.ts, .env.example, db/, scripts/ | 다른 서비스가 사용 중인 RDS 인바운드 정책 변경 부담 회피 + Vercel과 같은 region 통합으로 latency/관리 단순화 |
 | 2026-04-30 | 이벤트 참여 페이지 데스크톱 가운데 정렬 + 단계별 카드 레이아웃 폴리싱 | app/e/[slug]/page.tsx | 데스크톱 좌측 쏠림 + 시각 위계 부족 피드백 |
 | 2026-04-30 | 메인 hero 카피("함께 모여서 즐기자!") + 푸터 슬로건/copyright 변경 + 메인/푸터/헤더 비주얼 폴리싱 | app/page.tsx, components/GlobalHeader.tsx, components/GlobalFooter.tsx | 사용자 톤앤매너 피드백 ("즐거움" 강조) + 운영자 명의 정정 |
+| 2026-04-30 | 응답에 mode 컬럼 추가 + 'unavailable' 모드 자동 가능 보정 + 가능/불가 양쪽 직관 UI | prisma/, lib/{types,validation,repo,serialize,score}.ts, app/e/[slug]/page.tsx, components/{TimeGrid,ModeSelector,ParticipantList,Heatmap}.tsx | 안 되는 시간만 표시 모드의 가능 vote가 점수에 반영되지 않던 도메인 누락 + 사용자 멘탈 모델 정합 |
+| 2026-05-01 | 이벤트 granularity('hour'\|'date') 추가 (날짜만 모드) + 참여자 강조 색을 secondary 계열로 분리 | prisma/, lib/{types,validation,repo,serialize}.ts, app/new/, app/e/[slug]/, components/{TimeGrid,Heatmap,ParticipantList,BestTimeCard,CellTooltip,new-flow}/* | 시간대 무관 날짜 약속 수요 + 가능 vote 색(주황)과 강조 색의 시각 충돌 분리 |
+| 2026-04-30 | 참여자 강조 시 가능 셀 색칠 + 불가 셀 빗금 표시, 자기 자신도 강조 선택 가능 | components/{Heatmap,ParticipantList}.tsx, app/globals.css | 강조 대상자의 응답 전체(가능/불가)가 보여야 의미가 분명. 자기 자신도 본인 응답 시각 확인 수요 |
+| 2026-04-30 | 참여자 강조 시 모드 대칭 (available/unavailable 모두 색칠+빗금) + 강조 중 기존 vote 색 숨김 | components/Heatmap.tsx | 강조 시각 일관성 + 한 사람 응답에 집중되도록 다른 응답 시각 차폐 |

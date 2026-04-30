@@ -26,6 +26,7 @@ model Event {
   excludedDates      Json     @map("excluded_dates")
   timeStart          Int      @map("time_start") @db.SmallInt
   timeEnd            Int      @map("time_end") @db.SmallInt
+  granularity        String   @default("hour") @db.VarChar(8)
   accessPasswordHash String?  @map("access_password_hash") @db.VarChar(60)
   adminPasswordHash  String   @map("admin_password_hash") @db.VarChar(60)
   createdAt          DateTime @map("created_at") @db.Timestamp(3)
@@ -42,6 +43,7 @@ model Response {
   eventSlug        String   @map("event_slug") @db.VarChar(32)
   name             String   @db.VarChar(60)
   email            String   @db.VarChar(254)
+  mode             String   @default("available") @db.VarChar(16)
   availableSlots   Json     @map("available_slots")
   unavailableSlots Json     @map("unavailable_slots")
   submittedAt      DateTime @map("submitted_at") @db.Timestamp(3)

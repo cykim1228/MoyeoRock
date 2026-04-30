@@ -94,18 +94,21 @@ function ManageInner() {
     if (!patch) return;
     setSaving(true);
     try {
+      // 'date' 이벤트는 시간을 patch에 포함하지 않음 (서버가 차단하지만 클라이언트도 정합)
+      const innerPatch: Record<string, unknown> = {
+        name: patch.name.trim(),
+        dateStart: patch.dateStart,
+        dateEnd: patch.dateEnd,
+        excludedDates: patch.excludedDates,
+      };
+      if (event?.granularity !== 'date') {
+        innerPatch.timeStart = patch.timeStart;
+        innerPatch.timeEnd = patch.timeEnd;
+      }
       const body: Record<string, unknown> = {
         adminPassword,
-        patch: {
-          name: patch.name.trim(),
-          dateStart: patch.dateStart,
-          dateEnd: patch.dateEnd,
-          excludedDates: patch.excludedDates,
-          timeStart: patch.timeStart,
-          timeEnd: patch.timeEnd,
-        },
+        patch: innerPatch,
       };
-      const innerPatch = body.patch as Record<string, unknown>;
       if (patch.removeAccessPassword) innerPatch.accessPassword = null;
       else if (patch.newAccessPassword) innerPatch.accessPassword = patch.newAccessPassword;
 
@@ -231,14 +234,23 @@ function ManageInner() {
               />
             </Card>
 
-            <Card>
-              <h2 className="text-xl font-bold text-fg mb-3">시간대</h2>
-              <TimeRangePicker
-                timeStart={patch.timeStart}
-                timeEnd={patch.timeEnd}
-                onChange={(next) => setPatch({ ...patch, ...next })}
-              />
-            </Card>
+            {event.granularity === 'date' ? (
+              <Card>
+                <h2 className="text-xl font-bold text-fg mb-3">시간대</h2>
+                <p className="text-sm text-fg-soft">
+                  이 이벤트는 <strong>날짜만</strong> 정하는 모드예요. 시간대는 변경할 수 없어요.
+                </p>
+              </Card>
+            ) : (
+              <Card>
+                <h2 className="text-xl font-bold text-fg mb-3">시간대</h2>
+                <TimeRangePicker
+                  timeStart={patch.timeStart}
+                  timeEnd={patch.timeEnd}
+                  onChange={(next) => setPatch({ ...patch, ...next })}
+                />
+              </Card>
+            )}
 
             <Card>
               <h2 className="text-xl font-bold text-fg mb-3">접근 비밀번호</h2>

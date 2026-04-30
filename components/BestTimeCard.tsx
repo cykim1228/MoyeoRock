@@ -1,16 +1,25 @@
 import * as React from 'react';
 import type { SlotStat } from '@/lib/score';
 import { formatDateLabel, formatHourLabel } from '@/lib/dates';
+import type { Granularity } from '@/lib/types';
 
 interface BestTimeCardProps {
   best: SlotStat[]; // 1~3개. 비어있으면 빈 상태 표시.
+  /** 'date' granularity 이벤트는 시간 라벨을 숨김 */
+  granularity?: Granularity;
 }
 
-export function BestTimeCard({ best }: BestTimeCardProps) {
+function formatSlotLabel(date: string, hour: number, isDateMode: boolean): string {
+  if (isDateMode) return formatDateLabel(date);
+  return `${formatDateLabel(date)} ${formatHourLabel(hour)}`;
+}
+
+export function BestTimeCard({ best, granularity = 'hour' }: BestTimeCardProps) {
+  const isDateMode = granularity === 'date';
   if (best.length === 0) {
     return (
       <div className="rounded-[20px] bg-surface-sunken border border-border p-6 text-fg-soft text-base">
-        아직 추천할 만한 시간이 없어요. 응답을 더 모아보세요.
+        아직 추천할 만한 {isDateMode ? '날짜' : '시간'}이 없어요. 응답을 더 모아보세요.
       </div>
     );
   }
@@ -25,7 +34,7 @@ export function BestTimeCard({ best }: BestTimeCardProps) {
             <span aria-hidden>★</span>1순위
           </span>
           <div className="text-2xl font-bold text-primary leading-tight">
-            {formatDateLabel(main.date)} {formatHourLabel(main.hour)}
+            {formatSlotLabel(main.date, main.hour, isDateMode)}
           </div>
           <div className="text-sm text-fg-soft">
             가능 <span className="text-primary font-bold">{main.available}명</span>
@@ -48,7 +57,7 @@ export function BestTimeCard({ best }: BestTimeCardProps) {
                 {i + 2}순위
               </span>
               <div className="text-xl font-bold text-fg">
-                {formatDateLabel(s.date)} {formatHourLabel(s.hour)}
+                {formatSlotLabel(s.date, s.hour, isDateMode)}
               </div>
               <div className="text-sm text-fg-soft">
                 가능 {s.available}명

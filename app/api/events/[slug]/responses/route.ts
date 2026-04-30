@@ -73,6 +73,7 @@ export async function POST(
     slug,
     name: input.name.trim(),
     email,
+    mode: input.mode,
     availableSlots: Array.from(availSet),
     unavailableSlots: finalUnavail,
   });

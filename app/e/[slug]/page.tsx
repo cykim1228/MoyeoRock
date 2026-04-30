@@ -14,14 +14,14 @@ import { BestTimeCard } from '@/components/BestTimeCard';
 import { PasswordGate } from '@/components/PasswordGate';
 import { EmptyState } from '@/components/EmptyState';
 import { ToastProvider, useToast } from '@/components/Toast';
-import { ModeSelector, type ResponseMode } from '@/components/ModeSelector';
+import { ModeSelector } from '@/components/ModeSelector';
 import { ModeSwitchModal } from '@/components/ModeSwitchModal';
 import { MetaChip, CalendarIcon, ClockIcon, MinusIcon } from '@/components/MetaChip';
 import { ShareFallbackModal } from '@/components/ShareFallbackModal';
-import type { EventPublic, ResponsePublic, SlotKey, SubmitResponseInput } from '@/lib/types';
+import type { EventPublic, ResponseMode, ResponsePublic, SlotKey, SubmitResponseInput } from '@/lib/types';
 import { aggregateSlots, pickBestSlots } from '@/lib/score';
 import { maskEmail, normalizeEmail } from '@/lib/email';
-import { expandDateRange, formatDateRange } from '@/lib/dates';
+import { activeDates, expandDateRange, formatDateRange } from '@/lib/dates';
 
 type LoadState = 'loading' | 'gate' | 'ready' | 'notfound';
 type ParticipateStep = 'identify' | 'mode' | 'grid';
@@ -31,18 +31,9 @@ interface ViewData {
   responses: ResponsePublic[];
 }
 
-function detectModeFromResponse(r: ResponsePublic | undefined): {
-  mode: ResponseMode;
-  legacy: boolean;
-} {
-  if (!r) return { mode: 'available', legacy: false };
-  const a = r.availableSlots.length;
-  const u = r.unavailableSlots.length;
-  if (a > 0 && u === 0) return { mode: 'available', legacy: false };
-  if (a === 0 && u > 0) return { mode: 'unavailable', legacy: false };
-  if (a === 0 && u === 0) return { mode: 'available', legacy: false };
-  // 둘 다 채워진 레거시
-  return { mode: 'available', legacy: true };
+// 응답에 저장된 mode 컬럼을 그대로 신뢰. 빈 배열 휴리스틱은 더 이상 필요 없음.
+function detectModeFromResponse(r: ResponsePublic | undefined): ResponseMode {
+  return r?.mode ?? 'available';
 }
 
 function EventPageInner() {
@@ -171,16 +162,9 @@ function EventPageInner() {
       /* ignore */
     }
 
-    // 자동 모드 감지
+    // 자동 모드 감지 — 응답 row의 mode 컬럼을 그대로 신뢰
     const mine = findMyResponse(data);
-    const detected = detectModeFromResponse(mine);
-    setMode(detected.mode);
-    if (detected.legacy) {
-      toast.show(
-        '이전에 가능/불가능을 함께 표시한 응답이에요. 가능한 시간 모드로 열었어요. 모드를 바꾸면 다른 표시는 비워져요.',
-        'info',
-      );
-    }
+    setMode(detectModeFromResponse(mine));
     setStep('mode');
   };
 
@@ -222,12 +206,13 @@ function EventPageInner() {
   const submitResponse = async () => {
     if (!data) return;
     setSubmitting(true);
-    // 사용하지 않는 모드는 빈 배열로
+    // 클라이언트는 사용자가 명시적으로 클릭한 셀만 보냄 — 자동 가능 보완은 서버 집계에서 처리.
     const payloadAvailable = mode === 'available' ? Array.from(available) : [];
     const payloadUnavailable = mode === 'unavailable' ? Array.from(unavailable) : [];
     const payload: SubmitResponseInput = {
       name: name.trim(),
       email: email.trim(),
+      mode,
       availableSlots: payloadAvailable,
       unavailableSlots: payloadUnavailable,
     };
@@ -366,18 +351,32 @@ function EventPageInner() {
     timeEnd: event.timeEnd,
     responses: responses.map((r) => ({
       name: r.name,
+      mode: r.mode,
       availableSlots: r.availableSlots,
       unavailableSlots: r.unavailableSlots,
     })),
   });
   const best = pickBestSlots(stats, 3);
 
-  const modeBadgeText =
-    mode === 'available' ? '가능한 시간을 표시 중' : '안 되는 시간을 표시 중';
-  const currentCount = mode === 'available' ? available.size : unavailable.size;
+  // 가능/불가 양쪽 카운터 — 사용자가 현재 모드에서 명시적으로 칠한 셀 수.
+  // 'unavailable' 모드일 때 자동 가능 셀 수는 active 슬롯 - 불가 셀 수.
+  // 'date' granularity는 시간대가 무의미하므로 active 슬롯 = 날짜 수 (각 날짜 1슬롯)
+  const isDateMode = event.granularity === 'date';
+  const totalActiveSlots = isDateMode
+    ? activeDates(event.dateStart, event.dateEnd, event.excludedDates).length
+    : activeDates(event.dateStart, event.dateEnd, event.excludedDates).length *
+      Math.max(0, event.timeEnd - event.timeStart);
+  const availableCount = available.size;
+  const unavailableCount = unavailable.size;
+  const autoAvailableCount =
+    mode === 'unavailable'
+      ? Math.max(0, totalActiveSlots - unavailableCount)
+      : 0;
 
   const totalDays = expandDateRange(event.dateStart, event.dateEnd).length;
   const totalHours = event.timeEnd - event.timeStart;
+  // 카운터/카피용 단위 라벨 — 'date'면 "날짜", 'hour'면 "시간"
+  const unitLabel = isDateMode ? '날짜' : '시간';
 
   return (
     <main className="flex-1 flex flex-col pb-10">
@@ -422,9 +421,15 @@ function EventPageInner() {
             <MetaChip icon={<CalendarIcon />}>
               {formatDateRange(event.dateStart, event.dateEnd)} ({totalDays}일)
             </MetaChip>
-            <MetaChip icon={<ClockIcon />}>
-              {event.timeStart}시 ~ {event.timeEnd}시 ({totalHours}시간)
-            </MetaChip>
+            {event.granularity === 'date' ? (
+              <MetaChip icon={<ClockIcon />} tone="muted">
+                날짜만 (시간대 무관)
+              </MetaChip>
+            ) : (
+              <MetaChip icon={<ClockIcon />}>
+                {event.timeStart}시 ~ {event.timeEnd}시 ({totalHours}시간)
+              </MetaChip>
+            )}
             {event.excludedDates.length > 0 && (
               <MetaChip icon={<MinusIcon />} tone="muted">
                 제외 {event.excludedDates.length}일
@@ -515,14 +520,16 @@ function EventPageInner() {
                     background:
                       mode === 'available'
                         ? 'var(--color-primary-soft)'
-                        : 'var(--color-secondary-soft)',
+                        : 'var(--color-danger-soft)',
                     color:
                       mode === 'available'
                         ? 'var(--color-primary-pressed)'
-                        : 'var(--color-secondary)',
+                        : 'var(--color-danger)',
                   }}
                 >
-                  {modeBadgeText}
+                  {mode === 'available'
+                    ? `가능한 ${unitLabel} 모드`
+                    : `안 되는 ${unitLabel} 모드`}
                 </span>
                 <button
                   type="button"
@@ -532,13 +539,75 @@ function EventPageInner() {
                   모드 바꾸기
                 </button>
               </div>
-              <p className="text-sm font-semibold text-fg-soft">
-                {mode === 'available' ? '가능' : '불가'}{' '}
-                <span className={mode === 'available' ? 'text-primary' : 'text-danger'}>
-                  {currentCount}개
+
+              {/* 가능/불가 양쪽 카운터 — 현재 모드는 진하게, 다른 쪽은 보조 톤 */}
+              <div className="flex items-center gap-2 text-sm">
+                <span
+                  className={[
+                    'inline-flex items-center gap-1 rounded-full px-3 py-1 transition-colors',
+                    mode === 'available'
+                      ? 'bg-primary-soft font-bold'
+                      : 'bg-surface font-medium',
+                  ].join(' ')}
+                  style={{
+                    color:
+                      mode === 'available'
+                        ? 'var(--color-primary-pressed)'
+                        : 'var(--color-fg-soft)',
+                    border:
+                      mode === 'available'
+                        ? '1px solid transparent'
+                        : '1px solid var(--color-border)',
+                  }}
+                  aria-label={
+                    mode === 'available'
+                      ? `가능 ${availableCount}개 (현재 표시 중)`
+                      : `자동 가능 ${autoAvailableCount}개`
+                  }
+                >
+                  <span aria-hidden>가능</span>
+                  <span className="font-mono tabular-nums">
+                    {mode === 'available' ? availableCount : autoAvailableCount}
+                  </span>
+                  {mode === 'unavailable' && autoAvailableCount > 0 && (
+                    <span className="text-[10px] text-muted ml-0.5">자동</span>
+                  )}
                 </span>
-              </p>
+                <span
+                  className={[
+                    'inline-flex items-center gap-1 rounded-full px-3 py-1 transition-colors',
+                    mode === 'unavailable'
+                      ? 'bg-danger-soft font-bold'
+                      : 'bg-surface font-medium',
+                  ].join(' ')}
+                  style={{
+                    color:
+                      mode === 'unavailable'
+                        ? 'var(--color-danger)'
+                        : 'var(--color-fg-soft)',
+                    border:
+                      mode === 'unavailable'
+                        ? '1px solid transparent'
+                        : '1px solid var(--color-border)',
+                  }}
+                  aria-label={
+                    mode === 'unavailable'
+                      ? `불가 ${unavailableCount}개 (현재 표시 중)`
+                      : `불가 ${unavailableCount}개`
+                  }
+                >
+                  <span aria-hidden>불가</span>
+                  <span className="font-mono tabular-nums">{unavailableCount}</span>
+                </span>
+              </div>
             </div>
+
+            {/* 모드별 안내 카피 — 사용자 멘탈 모델 정합 */}
+            <p className="text-xs text-muted -mt-2 px-1">
+              {mode === 'available'
+                ? `체크한 ${isDateMode ? '날짜' : '칸'}만 가능 ${unitLabel}으로 카운트돼요. ${isDateMode ? '비워둔 날짜' : '비워둔 칸'}은 미응답이에요.`
+                : `체크한 ${isDateMode ? '날짜' : '칸'}은 안 되는 ${unitLabel}이에요. ${isDateMode ? '나머지 날짜' : '나머지 칸'}은 자동으로 가능 처리돼요.`}
+            </p>
 
             <TimeGrid
               dateStart={event.dateStart}
@@ -546,6 +615,7 @@ function EventPageInner() {
               excludedDates={event.excludedDates}
               timeStart={event.timeStart}
               timeEnd={event.timeEnd}
+              granularity={event.granularity}
               available={available}
               unavailable={unavailable}
               mode={mode}
@@ -583,7 +653,7 @@ function EventPageInner() {
               </div>
             ) : (
               <>
-                <BestTimeCard best={best} />
+                <BestTimeCard best={best} granularity={event.granularity} />
 
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center gap-3">
@@ -604,6 +674,7 @@ function EventPageInner() {
                     excludedDates={event.excludedDates}
                     timeStart={event.timeStart}
                     timeEnd={event.timeEnd}
+                    granularity={event.granularity}
                     responses={responses}
                     myEmailMasked={myMasked || undefined}
                     highlightedEmail={highlight}

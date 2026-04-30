@@ -2,6 +2,7 @@
 // 비밀번호는 절대 저장하지 않는다.
 
 import type { SlugMode } from './Step4Link';
+import type { Granularity } from '@/lib/types';
 
 export const DRAFT_KEY = 'moyeolock:new:draft';
 export const DRAFT_MAX_AGE_MS = 86_400_000; // 24h
@@ -12,6 +13,7 @@ export interface DraftPayload {
   dateStart: string;
   dateEnd: string;
   excludedDates: string[];
+  granularity?: Granularity;   // 레거시 캐시(없음) → hour 폴백
   timeStart: number;
   timeEnd: number;
   slugMode: SlugMode;

@@ -27,6 +27,7 @@ export function eventToPublic(row: EventRow): EventPublic {
     excludedDates: row.excluded_dates ?? [],
     timeStart: row.time_start,
     timeEnd: row.time_end,
+    granularity: row.granularity ?? 'hour',
     hasAccessPassword: !!row.access_password_hash,
     createdAt: dateTimeStringToMs(row.created_at),
     updatedAt: dateTimeStringToMs(row.updated_at),
@@ -41,6 +42,7 @@ export function responseToPublic(
   return {
     name: row.name,
     emailMasked: maskEmail(row.email),
+    mode: row.mode,
     availableSlots: row.available_slots ?? [],
     unavailableSlots: row.unavailable_slots ?? [],
     submittedAt: dateTimeStringToMs(row.submitted_at),

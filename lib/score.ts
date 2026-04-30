@@ -1,4 +1,4 @@
-import type { SlotKey } from './types';
+import type { ResponseMode, SlotKey } from './types';
 import { activeDates, expandHours, makeSlotKey, parseSlotKey } from './dates';
 
 export interface SlotStat {
@@ -14,11 +14,18 @@ export interface SlotStat {
 
 export interface ResponseAggInput {
   name: string;
+  mode: ResponseMode;
   availableSlots: SlotKey[];
   unavailableSlots: SlotKey[];
 }
 
 // 모든 활성 슬롯에 대한 집계 결과 (응답 0이어도 슬롯은 모두 채움)
+//
+// 모드별 집계 의미:
+//  - mode === 'available'   : availableSlots에 명시한 셀만 +1 가능. 그 외 셀은 미응답.
+//  - mode === 'unavailable' : unavailableSlots에 명시한 셀만 +1 불가.
+//                              그리고 (active 슬롯 − unavailableSlots) 전부에 +1 가능 자동 보완.
+//                              사용자 멘탈 모델: "안 되는 시간만 표시했으면 나머지는 가능"
 export function aggregateSlots(opts: {
   dateStart: string;
   dateEnd: string;
@@ -31,9 +38,12 @@ export function aggregateSlots(opts: {
   const hours = expandHours(opts.timeStart, opts.timeEnd);
 
   const stats = new Map<SlotKey, SlotStat>();
+  // active 슬롯 키 목록 — 'unavailable' 모드 자동 보완에서 재사용
+  const activeSlotKeys: SlotKey[] = [];
   for (const d of dates) {
     for (const h of hours) {
       const key = makeSlotKey(d, h);
+      activeSlotKeys.push(key);
       stats.set(key, {
         slot: key,
         date: d,
@@ -48,17 +58,40 @@ export function aggregateSlots(opts: {
   }
 
   for (const r of opts.responses) {
-    for (const s of r.availableSlots) {
-      const stat = stats.get(s);
-      if (!stat) continue;
-      stat.available += 1;
-      stat.availableNames.push(r.name);
-    }
-    for (const s of r.unavailableSlots) {
-      const stat = stats.get(s);
-      if (!stat) continue;
-      stat.unavailable += 1;
-      stat.unavailableNames.push(r.name);
+    if (r.mode === 'unavailable') {
+      // 1) 명시한 불가 셀: +1 unavailable
+      const unavailSet = new Set(r.unavailableSlots);
+      for (const s of r.unavailableSlots) {
+        const stat = stats.get(s);
+        if (!stat) continue;
+        stat.unavailable += 1;
+        stat.unavailableNames.push(r.name);
+      }
+      // 2) 자동 가능 보완: active 슬롯 - 불가 셀 = 가능 셀
+      for (const s of activeSlotKeys) {
+        if (unavailSet.has(s)) continue;
+        const stat = stats.get(s);
+        if (!stat) continue;
+        stat.available += 1;
+        stat.availableNames.push(r.name);
+      }
+    } else {
+      // 'available' 모드 (기본): availableSlots에 명시한 셀만 +1.
+      // 빈 칸은 미응답 — 점수에 영향 없음.
+      for (const s of r.availableSlots) {
+        const stat = stats.get(s);
+        if (!stat) continue;
+        stat.available += 1;
+        stat.availableNames.push(r.name);
+      }
+      // unavailableSlots는 'available' 모드에서 빈 배열로 들어오는 것이 정책이지만
+      // 레거시/방어적으로 들어오면 그대로 카운트
+      for (const s of r.unavailableSlots) {
+        const stat = stats.get(s);
+        if (!stat) continue;
+        stat.unavailable += 1;
+        stat.unavailableNames.push(r.name);
+      }
     }
   }
 

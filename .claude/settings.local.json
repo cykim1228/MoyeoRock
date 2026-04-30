@@ -14,7 +14,10 @@
       "Bash(curl -s http://localhost:3000/e/preview-test-slug)",
       "Bash(curl -s \"http://localhost:3000/e/preview-test-slug\")",
       "Bash(curl -s \"http://localhost:3000/api/events\")",
-      "Bash(curl -s -o /dev/null -w \"Status: %{http_code}\\\\n\" \"http://localhost:3000/\")"
+      "Bash(curl -s -o /dev/null -w \"Status: %{http_code}\\\\n\" \"http://localhost:3000/\")",
+      "Bash(npx prisma *)",
+      "Bash(tasklist)",
+      "Bash(netstat -ano)"
     ]
   }
 }

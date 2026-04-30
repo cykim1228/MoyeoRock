@@ -1,7 +1,7 @@
 'use client';
 import * as React from 'react';
 import { activeDates, expandHours, formatDateLabel, formatHourLabel, makeSlotKey } from '@/lib/dates';
-import type { SlotKey } from '@/lib/types';
+import type { Granularity, SlotKey } from '@/lib/types';
 
 export type Mode = 'available' | 'unavailable';
 
@@ -11,6 +11,8 @@ interface TimeGridProps {
   excludedDates: string[];
   timeStart: number;
   timeEnd: number;
+  /** 'hour' (기본): 시간 컬럼 그대로. 'date': 시간 라벨 숨김 + 각 날짜 단일 큰 셀(슬롯키 `YYYY-MM-DD@00`) */
+  granularity?: Granularity;
   available: Set<SlotKey>;
   unavailable: Set<SlotKey>;
   mode: Mode;
@@ -28,6 +30,7 @@ export function TimeGrid({
   excludedDates,
   timeStart,
   timeEnd,
+  granularity = 'hour',
   available,
   unavailable,
   mode,
@@ -38,7 +41,12 @@ export function TimeGrid({
     () => activeDates(dateStart, dateEnd, excludedDates),
     [dateStart, dateEnd, excludedDates],
   );
-  const hours = React.useMemo(() => expandHours(timeStart, timeEnd), [timeStart, timeEnd]);
+  // 'date' 모드는 각 날짜 단일 슬롯 → hour 0 하나만 사용 (슬롯키 'YYYY-MM-DD@00')
+  const hours = React.useMemo(
+    () => (granularity === 'date' ? [0] : expandHours(timeStart, timeEnd)),
+    [granularity, timeStart, timeEnd],
+  );
+  const isDateMode = granularity === 'date';
 
   // 최신 상태를 ref로 추적 (드래그 중 stale closure 회피)
   const availRef = React.useRef(available);
@@ -165,7 +173,7 @@ export function TimeGrid({
     };
   }, [onDragStateChange]);
 
-  const cellSize = 48;
+  const cellSize = isDateMode ? 88 : 48;
   const timeColW = 56;
   const headerH = 40;
 
@@ -182,23 +190,27 @@ export function TimeGrid({
           className="relative"
           style={{
             display: 'grid',
-            gridTemplateColumns: `${timeColW}px repeat(${dates.length}, ${cellSize}px)`,
+            gridTemplateColumns: isDateMode
+              ? `repeat(${dates.length}, ${cellSize}px)`
+              : `${timeColW}px repeat(${dates.length}, ${cellSize}px)`,
             gap: 2,
             background: 'var(--color-bg)',
             padding: 2,
           }}
         >
-          {/* 헤더: 좌상 빈 칸 */}
-          <div
-            className="bg-surface border-b border-border"
-            style={{
-              height: headerH,
-              position: 'sticky',
-              left: 0,
-              top: 0,
-              zIndex: 3,
-            }}
-          />
+          {/* 헤더: 좌상 빈 칸 (hour 모드만) */}
+          {!isDateMode && (
+            <div
+              className="bg-surface border-b border-border"
+              style={{
+                height: headerH,
+                position: 'sticky',
+                left: 0,
+                top: 0,
+                zIndex: 3,
+              }}
+            />
+          )}
           {/* 헤더: 날짜 칼럼 */}
           {dates.map((d) => (
             <div
@@ -213,35 +225,59 @@ export function TimeGrid({
           {/* 본문 행 */}
           {hours.map((h) => (
             <React.Fragment key={`row-${h}`}>
-              {/* 시간 라벨 (sticky 좌측) */}
-              <div
-                className="bg-surface text-xs font-mono text-fg-soft flex items-center justify-end pr-2 border-r border-border"
-                style={{
-                  height: cellSize,
-                  position: 'sticky',
-                  left: 0,
-                  zIndex: 1,
-                }}
-              >
-                {formatHourLabel(h)}
-              </div>
+              {/* 시간 라벨 (sticky 좌측) — hour 모드만 */}
+              {!isDateMode && (
+                <div
+                  className="bg-surface text-xs font-mono text-fg-soft flex items-center justify-end pr-2 border-r border-border"
+                  style={{
+                    height: cellSize,
+                    position: 'sticky',
+                    left: 0,
+                    zIndex: 1,
+                  }}
+                >
+                  {formatHourLabel(h)}
+                </div>
+              )}
 
               {dates.map((d) => {
                 const slot = makeSlotKey(d, h);
                 const isAvail = available.has(slot);
                 const isUnavail = unavailable.has(slot);
 
-                let bg = 'bg-surface';
-                let extra = '';
+                // 셀 상태(시각) — 모드별 의미를 직관적으로:
+                //  available 모드:
+                //   · 체크: bg-primary (가능)
+                //   · 빈 칸: bg-surface (미응답)
+                //   · 레거시 unavailable 표시(드물게): pattern-unavailable
+                //  unavailable 모드:
+                //   · 체크: bg-danger-soft + 빗금 (안 됨)
+                //   · 빈 칸 = 자동 가능: 옅은 primary tint (사용자가 직접 칠한 게 아니라 자동 처리됨을 시각화)
+                let bgClass = 'bg-surface';
+                let extraClass = '';
+                let inlineBg: string | undefined;
+                let title = '';
+
                 if (mode === 'available') {
-                  if (isAvail) bg = 'bg-primary';
-                  else if (isUnavail) extra = 'pattern-unavailable';
+                  if (isAvail) {
+                    bgClass = 'bg-primary';
+                    title = '가능 (체크)';
+                  } else if (isUnavail) {
+                    extraClass = 'pattern-unavailable';
+                    title = '불가 (이전 응답)';
+                  } else {
+                    title = '미응답';
+                  }
                 } else {
                   if (isUnavail) {
-                    bg = 'bg-danger-soft';
-                    extra = 'pattern-unavailable-strong';
-                  } else if (isAvail) {
-                    bg = 'bg-primary-soft';
+                    bgClass = 'bg-danger-soft';
+                    extraClass = 'pattern-unavailable-strong';
+                    title = '안 되는 시간 (체크)';
+                  } else {
+                    // 자동 가능 — 옅은 primary tint
+                    bgClass = '';
+                    inlineBg = 'rgba(255, 122, 102, 0.18)';
+                    title = '자동 가능';
                   }
                 }
 
@@ -250,15 +286,24 @@ export function TimeGrid({
                     key={slot}
                     role="button"
                     tabIndex={0}
-                    aria-label={`${formatDateLabel(d)} ${formatHourLabel(h)}`}
+                    aria-label={
+                      isDateMode
+                        ? `${formatDateLabel(d)} ${title}`
+                        : `${formatDateLabel(d)} ${formatHourLabel(h)} ${title}`
+                    }
                     aria-pressed={mode === 'available' ? isAvail : isUnavail}
                     data-slot-key={slot}
+                    title={title}
                     className={[
                       'timegrid-cell rounded-[4px] border border-border transition-colors duration-150',
-                      bg,
-                      extra,
+                      bgClass,
+                      extraClass,
                     ].join(' ')}
-                    style={{ height: cellSize, width: cellSize }}
+                    style={{
+                      height: cellSize,
+                      width: cellSize,
+                      ...(inlineBg ? { background: inlineBg } : {}),
+                    }}
                   />
                 );
               })}

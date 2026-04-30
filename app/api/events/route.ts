@@ -61,6 +61,7 @@ export async function POST(req: Request) {
         excludedDates: input.excludedDates,
         timeStart: input.timeStart,
         timeEnd: input.timeEnd,
+        granularity: input.granularity,
         accessPasswordHash: accessHash,
         adminPasswordHash: adminHash,
       });
@@ -86,6 +87,7 @@ export async function POST(req: Request) {
         excludedDates: input.excludedDates,
         timeStart: input.timeStart,
         timeEnd: input.timeEnd,
+        granularity: input.granularity,
         accessPasswordHash: accessHash,
         adminPasswordHash: adminHash,
       });

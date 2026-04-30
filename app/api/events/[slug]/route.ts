@@ -90,6 +90,11 @@ export async function PATCH(
   // patch가 비어있으면 검증 dry-run — 현재 상태만 반환
   const patch = input.patch ?? {};
 
+  // granularity는 만든 후 변경 금지 — 'date' 이벤트는 time 변경도 차단
+  if (event.granularity === 'date' && (patch.timeStart !== undefined || patch.timeEnd !== undefined)) {
+    return jsonError('INVALID_INPUT', '날짜만 모드 이벤트는 시간을 바꿀 수 없어요.');
+  }
+
   // 새 메타 산출
   const dateStart = patch.dateStart ?? event.date_start;
   const dateEnd = patch.dateEnd ?? event.date_end;

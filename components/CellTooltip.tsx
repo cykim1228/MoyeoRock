@@ -4,6 +4,8 @@ import * as React from 'react';
 export interface CellTooltipData {
   date: string; // YYYY-MM-DD
   hour: number; // 0~23
+  /** 'date' 이벤트면 시간 부분 생략 ("5월 12일 (월)") */
+  dateOnly?: boolean;
   availableNames: string[];
   unavailableNames: string[];
 }
@@ -21,12 +23,13 @@ interface CellTooltipProps {
 
 const DOW_KO = ['일', '월', '화', '수', '목', '금', '토'];
 
-function formatHeader(date: string, hour: number): string {
+function formatHeader(date: string, hour: number, dateOnly?: boolean): string {
   const d = new Date(date + 'T00:00:00Z');
-  if (isNaN(d.getTime())) return `${date} ${hour}시`;
+  if (isNaN(d.getTime())) return dateOnly ? date : `${date} ${hour}시`;
   const m = d.getUTCMonth() + 1;
   const day = d.getUTCDate();
   const dow = DOW_KO[d.getUTCDay()];
+  if (dateOnly) return `${m}월 ${day}일 (${dow})`;
   return `${m}월 ${day}일 (${dow}) ${hour}시`;
 }
 
@@ -122,7 +125,7 @@ export function CellTooltip({ open, data, anchor, onClose, id }: CellTooltipProp
       }}
     >
       <div className="text-sm font-bold text-fg">
-        {formatHeader(data.date, data.hour)}
+        {formatHeader(data.date, data.hour, data.dateOnly)}
       </div>
 
       {empty ? (

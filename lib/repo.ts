@@ -10,7 +10,7 @@
 import 'server-only';
 import { Prisma, type Event as DbEvent, type Response as DbResponse } from '@prisma/client';
 import { prisma } from './prisma';
-import type { EventRow, ResponseRow, SlotKey } from './types';
+import type { EventRow, Granularity, ResponseMode, ResponseRow, SlotKey } from './types';
 
 // ── 변환 헬퍼 ─────────────────────────────────────────────
 function toDateString(d: Date): string {
@@ -26,6 +26,8 @@ function toIso(d: Date): string {
 }
 
 function toEventRow(e: DbEvent): EventRow {
+  // granularity 컬럼이 없는 레거시 행은 'hour' 폴백 (마이그레이션 default와 동치)
+  const granularity: Granularity = e.granularity === 'date' ? 'date' : 'hour';
   return {
     slug: e.slug,
     name: e.name,
@@ -34,6 +36,7 @@ function toEventRow(e: DbEvent): EventRow {
     excluded_dates: Array.isArray(e.excludedDates) ? (e.excludedDates as string[]) : [],
     time_start: e.timeStart,
     time_end: e.timeEnd,
+    granularity,
     access_password_hash: e.accessPasswordHash ?? null,
     admin_password_hash: e.adminPasswordHash,
     created_at: toIso(e.createdAt),
@@ -42,11 +45,15 @@ function toEventRow(e: DbEvent): EventRow {
 }
 
 function toResponseRow(r: DbResponse): ResponseRow {
+  // mode 컬럼은 VARCHAR(16)이지만 도메인 enum은 'available' | 'unavailable' 두 값만.
+  // 미상치(레거시/오염) 값은 'available'로 폴백 — 기존 데이터(컬럼 추가 시 default)와 동치.
+  const mode: ResponseMode = r.mode === 'unavailable' ? 'unavailable' : 'available';
   return {
     id: Number(r.id), // BigInt → number. 클라이언트 노출 금지(직렬화에서 제외됨).
     event_slug: r.eventSlug,
     name: r.name,
     email: r.email,
+    mode,
     available_slots: Array.isArray(r.availableSlots) ? (r.availableSlots as SlotKey[]) : [],
     unavailable_slots: Array.isArray(r.unavailableSlots) ? (r.unavailableSlots as SlotKey[]) : [],
     submitted_at: toIso(r.submittedAt),
@@ -82,6 +89,7 @@ export interface InsertEventArgs {
   excludedDates: string[];
   timeStart: number;
   timeEnd: number;
+  granularity: Granularity;
   accessPasswordHash: string | null;
   adminPasswordHash: string;
 }
@@ -99,6 +107,7 @@ export async function insertEvent(args: InsertEventArgs): Promise<void> {
         excludedDates: args.excludedDates,
         timeStart: args.timeStart,
         timeEnd: args.timeEnd,
+        granularity: args.granularity,
         accessPasswordHash: args.accessPasswordHash,
         adminPasswordHash: args.adminPasswordHash,
         createdAt: now,
@@ -169,6 +178,7 @@ export interface UpsertResponseArgs {
   slug: string;
   name: string;
   email: string; // 이미 정규화된 값
+  mode: ResponseMode;
   availableSlots: SlotKey[];
   unavailableSlots: SlotKey[];
 }
@@ -183,6 +193,7 @@ export async function upsertResponse(args: UpsertResponseArgs): Promise<void> {
       eventSlug: args.slug,
       name: args.name,
       email: args.email,
+      mode: args.mode,
       availableSlots: args.availableSlots,
       unavailableSlots: args.unavailableSlots,
       submittedAt: now,
@@ -190,6 +201,7 @@ export async function upsertResponse(args: UpsertResponseArgs): Promise<void> {
     },
     update: {
       name: args.name,
+      mode: args.mode,
       availableSlots: args.availableSlots,
       unavailableSlots: args.unavailableSlots,
       updatedAt: now,

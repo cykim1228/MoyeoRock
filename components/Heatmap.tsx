@@ -9,7 +9,7 @@ import {
   parseSlotKey,
 } from '@/lib/dates';
 import { aggregateSlots, type SlotStat } from '@/lib/score';
-import type { ResponsePublic, SlotKey } from '@/lib/types';
+import type { Granularity, ResponseMode, ResponsePublic, SlotKey } from '@/lib/types';
 import { CellTooltip, type CellTooltipData } from './CellTooltip';
 
 interface HeatmapProps {
@@ -18,6 +18,8 @@ interface HeatmapProps {
   excludedDates: string[];
   timeStart: number;
   timeEnd: number;
+  /** 'hour' (기본): 시간 컬럼 그대로. 'date': 시간 라벨 숨김 + 각 날짜 단일 큰 셀 */
+  granularity?: Granularity;
   responses: ResponsePublic[];
   /** 본인 응답이면 강조 */
   myEmailMasked?: string;
@@ -29,15 +31,25 @@ interface HeatmapProps {
 
 /**
  * Heatmap 셀 색상 — 연속 보간(옵션 A: alpha 보간).
+ * 색상 의미 분리:
+ *   - primary(#FF7A66, 주황) → "가능 vote" 전용
+ *   - secondary(#5B5FCF, 보라) → "참여자 강조" 전용
+ *
  * N = 응답 총 인원, c = 셀의 가능 인원, r = c/N
  *   c == 0 → heat-empty (`#F4EFE6`)
- *   c >  0 → rgba(255, 122, 102, 0.15 + r * 0.75)
+ *   c >  0 → primary(주황) 또는 secondary(보라) — alpha 보간
  */
-function heatBackground(countAvail: number, totalN: number): string {
+function heatBackground(
+  countAvail: number,
+  totalN: number,
+  highlightTint: boolean = false,
+): string {
   if (countAvail <= 0 || totalN <= 0) return 'var(--color-heat-empty)';
   const r = Math.max(0, Math.min(1, countAvail / totalN));
   const alpha = 0.15 + r * 0.75;
-  return `rgba(255, 122, 102, ${alpha.toFixed(3)})`;
+  // 강조 모드: secondary (보라 #5B5FCF). 비강조: primary (주황 #FF7A66).
+  const rgb = highlightTint ? '91, 95, 207' : '255, 122, 102';
+  return `rgba(${rgb}, ${alpha.toFixed(3)})`;
 }
 
 export function Heatmap({
@@ -46,6 +58,7 @@ export function Heatmap({
   excludedDates,
   timeStart,
   timeEnd,
+  granularity = 'hour',
   responses,
   myEmailMasked,
   highlightedEmail,
@@ -55,7 +68,11 @@ export function Heatmap({
     () => activeDates(dateStart, dateEnd, excludedDates),
     [dateStart, dateEnd, excludedDates],
   );
-  const hours = React.useMemo(() => expandHours(timeStart, timeEnd), [timeStart, timeEnd]);
+  const isDateMode = granularity === 'date';
+  const hours = React.useMemo(
+    () => (isDateMode ? [0] : expandHours(timeStart, timeEnd)),
+    [isDateMode, timeStart, timeEnd],
+  );
 
   const stats = React.useMemo<SlotStat[]>(
     () =>
@@ -67,6 +84,7 @@ export function Heatmap({
         timeEnd,
         responses: responses.map((r) => ({
           name: r.name,
+          mode: r.mode,
           availableSlots: r.availableSlots,
           unavailableSlots: r.unavailableSlots,
         })),
@@ -97,14 +115,44 @@ export function Heatmap({
   const highlight = highlightedEmail
     ? responses.find((r) => r.emailMasked === highlightedEmail)
     : undefined;
-  const hAvail = React.useMemo(
-    () => new Set(highlight?.availableSlots ?? []),
-    [highlight],
-  );
-  const hUnavail = React.useMemo(
-    () => new Set(highlight?.unavailableSlots ?? []),
-    [highlight],
-  );
+
+  // 강조 대상자의 effective 가능/불가 셀을 모드별로 보정해서 계산.
+  //  - mode === 'available'  : availableSlots → 색칠, unavailableSlots → 빗금 (보통 빈 배열)
+  //  - mode === 'unavailable': (active 슬롯 − unavailableSlots) → 색칠 (자동 가능),
+  //                            unavailableSlots → 빗금
+  // 이 보정은 lib/score.ts:aggregateSlots 의 mode='unavailable' 분기와 동일 의미.
+  const activeSlotKeys = React.useMemo<SlotKey[]>(() => {
+    const keys: SlotKey[] = [];
+    for (const d of dates) for (const h of hours) keys.push(makeSlotKey(d, h));
+    return keys;
+  }, [dates, hours]);
+
+  const highlightMode: ResponseMode | undefined = highlight?.mode;
+  // 강조 대상자의 effective 가능/불가를 모드별로 대칭 보정.
+  //  - mode === 'available'  : 명시 가능 셀 → 색칠, (active − 가능) → 빗금 (불가 의도로 시각화)
+  //  - mode === 'unavailable': (active − 불가) → 색칠 (자동 가능), 명시 불가 셀 → 빗금
+  // 결과적으로 강조 ON 동안에는 active 셀 전부가 색칠/빗금 둘 중 하나에 빠짐없이 들어감.
+  // ※ 시각 표시 전용 보정. lib/score.ts:aggregateSlots 점수 집계는 무관(미응답 셀은 점수 미반영).
+  const hAvail = React.useMemo(() => {
+    if (!highlight) return new Set<SlotKey>();
+    if (highlightMode === 'unavailable') {
+      const unavailSet = new Set(highlight.unavailableSlots);
+      const out = new Set<SlotKey>();
+      for (const s of activeSlotKeys) if (!unavailSet.has(s)) out.add(s);
+      return out;
+    }
+    return new Set(highlight.availableSlots);
+  }, [highlight, highlightMode, activeSlotKeys]);
+  const hUnavail = React.useMemo(() => {
+    if (!highlight) return new Set<SlotKey>();
+    if (highlightMode === 'available') {
+      const availSet = new Set(highlight.availableSlots);
+      const out = new Set<SlotKey>();
+      for (const s of activeSlotKeys) if (!availSet.has(s)) out.add(s);
+      return out;
+    }
+    return new Set(highlight.unavailableSlots);
+  }, [highlight, highlightMode, activeSlotKeys]);
 
   // 툴팁 anchor 셀 + 슬롯
   const [tipSlot, setTipSlot] = React.useState<SlotKey | null>(null);
@@ -175,12 +223,13 @@ export function Heatmap({
     return {
       date: parsed.date,
       hour: parsed.hour,
+      dateOnly: isDateMode,
       availableNames: stat?.availableNames ?? [],
       unavailableNames: stat?.unavailableNames ?? [],
     };
-  }, [tipSlot, statBySlot]);
+  }, [tipSlot, statBySlot, isDateMode]);
 
-  const cellSize = 48;
+  const cellSize = isDateMode ? 88 : 48;
   const timeColW = 56;
   const headerH = 40;
 
@@ -191,21 +240,25 @@ export function Heatmap({
           className="relative"
           style={{
             display: 'grid',
-            gridTemplateColumns: `${timeColW}px repeat(${dates.length}, ${cellSize}px)`,
+            gridTemplateColumns: isDateMode
+              ? `repeat(${dates.length}, ${cellSize}px)`
+              : `${timeColW}px repeat(${dates.length}, ${cellSize}px)`,
             gap: 2,
             padding: 2,
           }}
         >
-          <div
-            className="bg-surface border-b border-border"
-            style={{
-              height: headerH,
-              position: 'sticky',
-              left: 0,
-              top: 0,
-              zIndex: 3,
-            }}
-          />
+          {!isDateMode && (
+            <div
+              className="bg-surface border-b border-border"
+              style={{
+                height: headerH,
+                position: 'sticky',
+                left: 0,
+                top: 0,
+                zIndex: 3,
+              }}
+            />
+          )}
           {dates.map((d) => (
             <div
               key={`hh-${d}`}
@@ -218,12 +271,14 @@ export function Heatmap({
 
           {hours.map((h) => (
             <React.Fragment key={`hr-${h}`}>
-              <div
-                className="bg-surface text-xs font-mono text-fg-soft flex items-center justify-end pr-2 border-r border-border"
-                style={{ height: cellSize, position: 'sticky', left: 0, zIndex: 1 }}
-              >
-                {formatHourLabel(h)}
-              </div>
+              {!isDateMode && (
+                <div
+                  className="bg-surface text-xs font-mono text-fg-soft flex items-center justify-end pr-2 border-r border-border"
+                  style={{ height: cellSize, position: 'sticky', left: 0, zIndex: 1 }}
+                >
+                  {formatHourLabel(h)}
+                </div>
+              )}
 
               {dates.map((d) => {
                 const slot = makeSlotKey(d, h);
@@ -245,12 +300,33 @@ export function Heatmap({
                 const isMine = myAvail.has(slot) || myUnavail.has(slot);
                 const isHighlightedAvail = hAvail.has(slot);
                 const isHighlightedUnavail = hUnavail.has(slot);
+                const isHighlightActive = !!highlight; // 누군가 강조된 상태인지
 
-                const borderClass = isMine
-                  ? 'outline outline-[3px] outline-primary -outline-offset-[3px]'
-                  : isHighlightedAvail
+                // 강조 색 매핑:
+                //  - 가능 vote 색은 primary(주황)로 유지
+                //  - 참여자 강조는 secondary(보라) 전용 — 시각 충돌 분리
+                //  · 강조된 참여자가 가능 표시한 셀: secondary 보라 배경
+                //  · 강조된 참여자가 불가 표시한 셀: secondary 보라 외곽선 + 빗금 강조
+                //  · 본인 셀은 기존대로 primary 외곽선 (자기 응답을 더 두드러지게)
+                //  ※ 강조 ON 동안에는 본인 외곽선 표시도 잠시 끔 — 강조 대상자에게만 시각 집중
+                const borderClass = isHighlightActive
+                  ? isHighlightedAvail || isHighlightedUnavail
                     ? 'outline outline-[3px] outline-secondary -outline-offset-[3px]'
+                    : ''
+                  : isMine
+                    ? 'outline outline-[3px] outline-primary -outline-offset-[3px]'
                     : '';
+
+                // 배경 결정:
+                //  - 강조 OFF: 가능 인원 수(c)에 따른 primary(주황) 보간
+                //  - 강조 ON: 다른 사람들의 vote 색을 모두 차폐.
+                //      · 강조 대상자의 가능 셀이면 secondary 보라 보간 (가상 인원 1/1로 풀 채도)
+                //      · 그 외 active 셀(=강조 대상자가 빗금 처리될 셀 또는 미관여)은 heat-empty 중립 배경
+                const bg = isHighlightActive
+                  ? isHighlightedAvail
+                    ? heatBackground(1, 1, true)
+                    : 'var(--color-heat-empty)'
+                  : heatBackground(c, totalN, false);
 
                 const tooltipId = tipSlot === slot ? 'cell-tooltip' : undefined;
 
@@ -258,7 +334,11 @@ export function Heatmap({
                   <button
                     key={slot}
                     type="button"
-                    aria-label={`${formatDateLabel(d)} ${formatHourLabel(h)} 가능 ${c}명`}
+                    aria-label={
+                      isDateMode
+                        ? `${formatDateLabel(d)} 가능 ${c}명`
+                        : `${formatDateLabel(d)} ${formatHourLabel(h)} 가능 ${c}명`
+                    }
                     aria-describedby={tooltipId}
                     onClick={(e) => onCellClick(slot, e.currentTarget)}
                     onMouseEnter={(e) => onCellMouseEnter(slot, e.currentTarget)}
@@ -272,21 +352,28 @@ export function Heatmap({
                     style={{
                       height: cellSize,
                       width: cellSize,
-                      background: heatBackground(c, totalN),
+                      background: bg,
                     }}
                   >
-                    {hasUnavail && (
+                    {/* 빨강 빗금(=다른 사람들의 불가 vote 합산)은 강조 OFF 일 때만 노출.
+                        강조 ON 동안에는 다른 사람의 vote 정보를 모두 숨기고
+                        강조 대상자의 응답에만 시각 집중. */}
+                    {!isHighlightActive && hasUnavail && (
                       <span
                         aria-hidden
-                        className={[
-                          'absolute inset-0 rounded-[4px]',
-                          isHighlightedUnavail
-                            ? 'pattern-unavailable-strong'
-                            : 'pattern-unavailable',
-                        ].join(' ')}
+                        className="absolute inset-0 rounded-[4px] pattern-unavailable"
                       />
                     )}
-                    {c > 0 && (
+                    {/* 강조된 참여자의 불가 셀: secondary(보라) 빗금 overlay.
+                        모드 대칭 보정으로 'available' 응답자의 (active − availableSlots)도 여기에 들어옴. */}
+                    {isHighlightedUnavail && (
+                      <span
+                        aria-hidden
+                        className="absolute inset-0 rounded-[4px] pattern-highlight-unavailable"
+                      />
+                    )}
+                    {/* 인원 수 라벨은 가능 vote 합산을 표시하므로 강조 ON 동안에는 숨김 */}
+                    {!isHighlightActive && c > 0 && (
                       <span
                         aria-hidden
                         className="absolute font-mono"

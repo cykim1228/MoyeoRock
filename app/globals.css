@@ -92,6 +92,8 @@
   --color-overlay: rgba(45, 42, 38, 0.48);
   --color-unavailable-stripe: rgba(217, 83, 79, 0.25);
   --color-unavailable-stripe-strong: rgba(217, 83, 79, 0.6);
+  /* 참여자 강조 시 불가 셀에 덧입히는 보라(secondary) 빗금 — 강조 통일성 */
+  --color-highlight-stripe: rgba(91, 95, 207, 0.55);
 
   --size-cell-min: 44px;
   --size-cell-default: 48px;
@@ -138,6 +140,14 @@ html, body {
     135deg,
     transparent 0 6px,
     var(--color-unavailable-stripe-strong) 6px 8px
+  );
+}
+/* 참여자 강조 시 불가 셀에 덧입히는 보라 빗금 (45deg, 반대 방향으로 두어 기존 danger 빗금과 섞이지 않도록) */
+.pattern-highlight-unavailable {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 4px,
+    var(--color-highlight-stripe) 4px 6px
   );
 }
 

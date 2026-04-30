@@ -4,6 +4,7 @@ import { Input } from '@/components/Input';
 import { StepLayout } from './StepLayout';
 import { ReviewCard, type ReviewCardItem } from './ReviewCard';
 import type { SlugMode } from './Step4Link';
+import type { Granularity } from '@/lib/types';
 
 interface Step5ReviewProps {
   // 검토용 데이터
@@ -11,6 +12,7 @@ interface Step5ReviewProps {
   dateStart: string;
   dateEnd: string;
   excludedDates: string[];
+  granularity: Granularity;
   timeStart: number;
   timeEnd: number;
   slugMode: SlugMode;
@@ -38,6 +40,7 @@ export function Step5Review({
   dateStart,
   dateEnd,
   excludedDates,
+  granularity,
   timeStart,
   timeEnd,
   slugMode,
@@ -75,7 +78,10 @@ export function Step5Review({
     {
       key: 'times',
       label: '시간',
-      value: `매일 ${timeStart}시 ~ ${timeEnd}시`,
+      value:
+        granularity === 'date'
+          ? '날짜만 (시간대 무관)'
+          : `매일 ${timeStart}시 ~ ${timeEnd}시`,
       onEdit: () => onJump(3),
       editAriaLabel: '시간 수정하기',
     },
