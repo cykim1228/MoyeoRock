@@ -1,0 +1,30 @@
+import type { Metadata, Viewport } from 'next';
+import './globals.css';
+import { GlobalHeader } from '@/components/GlobalHeader';
+import { GlobalFooter } from '@/components/GlobalFooter';
+
+export const metadata: Metadata = {
+  title: '모여락 — 함께 모여서 가능한 시간을 모아보세요',
+  description: '친구들과 가능한 시간을 모아 함께 즐길 약속을 잡는 경량 약속 조율 서비스. 가입 없이 링크 한 번으로.',
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#FAF7F2',
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="ko" className="h-full antialiased">
+      <body className="min-h-[100dvh] flex flex-col bg-bg text-fg">
+        <GlobalHeader />
+        <div className="flex-1 flex flex-col">{children}</div>
+        <GlobalFooter />
+      </body>
+    </html>
+  );
+}

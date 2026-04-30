@@ -1,0 +1,92 @@
+# MoyeoRock — 모여樂 프로젝트
+
+친구들과의 약속을 잡는 경량 웹 서비스. **모여 + 樂(즐길 락)** — 모여서 즐기는 약속.
+
+**기술:** Next.js (App Router) + TypeScript + Tailwind + MySQL (기존 RDS의 `MTVS_DB`). 클라이언트는 `mysql2` (Promise API), 마이그레이션은 자체 SQL 스크립트.
+
+**핵심 프로세스 (4단계):**
+1. **이벤트 만들기** — 이름, 날짜 범위(시작/종료, 제외 가능), 시간대(시작/종료), 링크 슬러그(custom or auto), 비밀번호(접근 optional, 관리 required)
+2. **링크 공유** — 생성된 링크를 친구들에게 전달
+3. **드래그로 시간 선택** — 1시간 단위 그리드, 드래그 다중 선택, "가능한 시간"/"안 되는 시간" 두 모드, 이름+이메일로 응답(같은 이름+이메일이면 수정)
+4. **참여 현황 보기** — 히트맵 색상, 참여자 목록, 최선의 약속 시간 추천
+
+## 하네스: 모여락 빌드
+
+**목표:** 기획→디자인→개발→QA 파이프라인으로 모여락 서비스를 빌드하고, 부분 수정/증분 빌드를 지원한다.
+
+**에이전트 팀:**
+| 에이전트 | 역할 |
+|---------|------|
+| `pm` | 기획 — PRD, 사용자 플로우, 화면 명세, 데이터 모델 |
+| `designer` | 디자인 — 로고 SVG, 컬러/타이포 토큰, 컴포넌트 가이드 |
+| `dev` | 개발 — Next.js 구현, URL/localStorage 상태 관리 |
+| `qa` | 검증 — PM↔Designer↔Dev 경계면 정합성 교차 비교 |
+
+**스킬:**
+| 스킬 | 용도 | 사용 에이전트 |
+|------|------|-------------|
+| `product-planning` | PRD/플로우/화면 명세/데이터 모델 작성 | pm |
+| `brand-design` | 로고 SVG, 디자인 토큰, 컴포넌트 가이드 | designer |
+| `nextjs-stateless-build` | DB 없는 Next.js 앱 구현 (URL hash + localStorage) | dev |
+| `integration-qa` | 기획↔디자인↔코드 경계면 정합성 검증 | qa |
+| `moyeolock-build` | **오케스트레이터** — 위 에이전트 팀 조율 | (리더) |
+
+**실행 규칙:**
+- 모여락 관련 작업 (빌드, 수정, 부분 재실행) 요청 시 **반드시 `moyeolock-build` 스킬을 통해 에이전트 팀으로 처리**
+- 단순 질문/현황 확인은 에이전트 팀 없이 직접 응답 가능
+- 모든 에이전트는 `model: "opus"` 사용
+- 산출물 위치:
+  - 기획/디자인 중간 산출물: `_workspace/` (gitignore 처리, 로컬 보관)
+  - 코드: 프로젝트 루트 (Next.js 단일 프로젝트)
+  - QA 리포트: `_workspace/04_qa_report.md`
+
+**디렉토리 구조 (재구조화 완료 — Next.js 코드가 루트):**
+```
+MoyeoLock/                          # 로컬 폴더명. 깃 레포는 MoyeoRock으로 푸시
+├── README.md                       # 프로젝트 소개 + 셋업 가이드 (깃에 노출)
+├── CLAUDE.md                       # 이 파일 — 하네스 컨텍스트
+├── .gitignore                      # _workspace, .env.local, node_modules 등 제외
+├── .env.example                    # 환경변수 템플릿
+├── .env.local                      # 사용자가 직접 채움 (gitignore)
+├── package.json                    # name: moyeorock
+├── tsconfig.json
+├── next.config.ts
+├── postcss.config.mjs
+├── eslint.config.mjs
+├── app/                            # Next.js App Router
+│   ├── layout.tsx
+│   ├── page.tsx                    # 랜딩
+│   ├── new/page.tsx                # 약속 만들기 (5단계 multi-step)
+│   ├── e/[slug]/page.tsx           # 이벤트 페이지
+│   ├── e/[slug]/manage/page.tsx    # 호스트 관리
+│   └── api/events/...              # REST API
+├── components/                     # React 컴포넌트 (Wordmark, MetaChip, Calendar, TimeGrid 등)
+│   └── new-flow/                   # multi-step 폼 전용
+├── lib/                            # 도메인 유틸 (db, auth, repo, types, validation, ...)
+├── db/migrations/                  # *.sql 마이그레이션 (schema_migrations 추적)
+├── scripts/migrate.ts              # `npm run db:migrate` 러너
+├── public/
+├── .claude/                        # 하네스 정의
+│   ├── launch.json
+│   ├── agents/                     # pm.md, designer.md, dev.md, qa.md
+│   └── skills/                     # product-planning, brand-design, nextjs-stateless-build, integration-qa, moyeolock-build
+└── _workspace/                     # PM/Designer/QA 중간 산출물 (gitignore)
+```
+
+**도메인 핵심 결정:**
+- DB: MySQL `MTVS_DB` (기존 RDS 인스턴스에 `SellD_DB`, `REMOVEGIF_DB`, `ReClimbing_DB` 등과 함께 존재). **다른 DB에 절대 영향 주지 않음** — connection의 `database` 옵션을 환경변수 `DB_NAME`으로만 지정, 코드/마이그레이션에 다른 DB명 하드코딩 금지.
+- 환경변수 (`.env.local`): `DB_HOST`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `DB_PORT` (사용자가 직접 채움)
+- 스키마: `events` 테이블 + `responses` 테이블 (FK `event_slug`, `ON DELETE CASCADE`). 응답 식별은 `(event_slug, email)` UNIQUE.
+- 마이그레이션: `db/migrations/*.sql` + `npm run db:migrate` 스크립트 (`schema_migrations` 추적, 적용된 SQL은 skip)
+- 비밀번호: bcrypt 해시 저장 (60자 컬럼). 평문 저장 금지.
+- 응답 직렬화 시 비밀번호 해시/원본 이메일은 클라이언트로 보내지 않음 (이메일은 마스킹)
+- 링크 슬러그: 사용자 지정 우선, 충돌/공백/검증 실패 시 nanoid(8) 자동 생성
+
+**변경 이력:**
+| 날짜 | 변경 내용 | 대상 | 사유 |
+|------|----------|------|------|
+| 2026-04-30 | 초기 하네스 구성 (에이전트 4 + 스킬 5) | 전체 | 신규 프로젝트 시작 |
+| 2026-04-30 | 이름 의미 단일화 (樂만), 프로세스 전면 재정의, API Routes 도입 | 전체 재빌드 | 다중 참여자 응답 공유 + 드래그 시간 선택 + 비밀번호 인증 요구로 클라이언트 단독 불가 |
+| 2026-04-30 | JSON 파일 영속화 → MySQL RDS(`MTVS_DB`) + mysql2로 변경 | PM 데이터 모델, 구현 스킬, Dev 코드 | 기존 운영 RDS 재사용으로 인프라 단순화 + 동시성/백업 견고화 |
+| 2026-04-30 | timestamp 컬럼 BIGINT(unix ms) → DATETIME(3) + `schema_migrations` 추적 도입 | DB 스키마, repo, serialize | RDS 콘솔 가독성 개선 + 향후 마이그레이션 멱등성 |
+| 2026-04-30 | 폴더 재구조화 (Next.js 코드 루트로 이동) + 레포 이름 MoyeoRock | 전체 | 깃허브 푸시 준비 |
