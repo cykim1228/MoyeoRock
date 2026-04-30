@@ -11,8 +11,8 @@ CREATE TABLE IF NOT EXISTS events (
   time_end              TINYINT UNSIGNED   NOT NULL,
   access_password_hash  VARCHAR(60)        NULL,
   admin_password_hash   VARCHAR(60)        NOT NULL,
-  created_at            BIGINT UNSIGNED    NOT NULL,
-  updated_at            BIGINT UNSIGNED    NOT NULL,
+  created_at            DATETIME(3)        NOT NULL,
+  updated_at            DATETIME(3)        NOT NULL,
   INDEX idx_created_at (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -23,8 +23,8 @@ CREATE TABLE IF NOT EXISTS responses (
   email                 VARCHAR(254)       NOT NULL,
   available_slots       JSON               NOT NULL,
   unavailable_slots     JSON               NOT NULL,
-  submitted_at          BIGINT UNSIGNED    NOT NULL,
-  updated_at            BIGINT UNSIGNED    NOT NULL,
+  submitted_at          DATETIME(3)        NOT NULL,
+  updated_at            DATETIME(3)        NOT NULL,
   UNIQUE KEY uniq_event_user (event_slug, email),
   INDEX idx_event_slug (event_slug),
   CONSTRAINT fk_responses_event
