@@ -14,10 +14,11 @@ QA의 본질은 "있다/없다"가 아니라 "**같은가/다른가**"이다. �
 | 경계면 | 비교 대상 |
 |--------|----------|
 | PM 화면 ↔ Dev 라우트 | `01_pm_screens.md`의 화면 목록 vs `app/**/page.tsx` 파일 목록 |
-| PM 데이터 모델 ↔ Dev 타입 | `01_pm_data-model.md` 인터페이스 vs `lib/types.ts` |
-| Designer 토큰 ↔ Dev 토큰 | `02_designer_tokens.md` hex 값 vs `globals.css` + `tailwind.config.ts` |
-| Designer 로고 SVG ↔ Dev 로고 컴포넌트 | `02_designer_logo*.svg` 의 path/viewBox vs `components/Logo.tsx` |
-| PM 액션 ↔ Dev 핸들러 | 화면 명세의 각 액션 vs 페이지의 onClick/onSubmit |
+| PM 데이터 모델 ↔ Dev 타입 ↔ DB 스키마 | `01_pm_data-model.md` 인터페이스 vs `lib/types.ts` vs `db/migrations/*.sql` |
+| API 경계면 ↔ 클라이언트 fetch | `app/api/**/route.ts` 응답 shape vs 클라이언트 호출부의 타입 가정 |
+| Designer 토큰 ↔ Dev 토큰 | `02_designer_tokens.md` hex 값 vs `globals.css`(또는 `@theme {}`) + `tailwind.config.ts` |
+| Designer 로고 SVG ↔ Dev 로고 컴포넌트 | `02_designer_logo*.svg` 의 path/viewBox vs `components/Logo.tsx` (3 variant) |
+| PM 액션 ↔ Dev 핸들러 | 화면 명세의 각 액션 vs 페이지의 onClick/onSubmit/API 호출 |
 
 ## 검증 체크리스트
 
@@ -25,24 +26,30 @@ QA의 본질은 "있다/없다"가 아니라 "**같은가/다른가**"이다. �
 
 ```
 PM 명세 화면 목록 → 매핑 → app/**/page.tsx
-- 랜딩            → app/page.tsx
-- 약속 만들기     → app/new/page.tsx
-- 약속 상세       → app/meet/[id]/page.tsx
+- 랜딩              → app/page.tsx
+- 약속 만들기 (멀티스텝) → app/new/page.tsx
+- 이벤트 페이지(드래그 응답 + 현황) → app/e/[slug]/page.tsx
+- 호스트 관리       → app/e/[slug]/manage/page.tsx
+- API Routes       → app/api/events/route.ts, app/api/events/[slug]/route.ts,
+                     app/api/events/[slug]/access/route.ts,
+                     app/api/events/[slug]/responses/route.ts
 ```
 
 각 행을 PASS/FAIL로 표시. FAIL 시 어느 쪽이 누락인지 명시.
 
-### 2. 데이터 모델 정합성
+### 2. 데이터 모델 정합성 (3-layer 동치)
 
-`01_pm_data-model.md` 의 인터페이스를 한 줄씩 `lib/types.ts` 와 비교:
+`01_pm_data-model.md` ↔ `lib/types.ts` ↔ `db/migrations/*.sql` 세 곳을 함께 비교:
 
-| 필드 | PM 정의 | Dev 정의 | 결과 |
-|------|---------|----------|------|
-| Meet.id | string | string | PASS |
-| Meet.title | string | string | PASS |
-| Meet.candidates | Candidate[] | Candidate[] | PASS |
+| 필드 | PM 정의 | Dev TS | DB 컬럼 | 결과 |
+|------|---------|--------|---------|------|
+| Event.slug | string | string | `slug VARCHAR(32) PK` | PASS |
+| Event.dateStart | 'YYYY-MM-DD' | string | `date_start DATE` | PASS |
+| Event.excludedDates | string[] | string[] | `excluded_dates JSON` | PASS |
+| Event.hasAccessPassword | boolean | boolean | `access_password_hash CHAR(60) NULL` (해시 자체는 미노출) | PASS |
+| Response.email | (서버 전용) | string | `email VARCHAR(254)` | 클라이언트 응답에는 emailMasked만 노출됨 확인 |
 
-옵셔널 여부 (`?`), 타입, 이름이 모두 일치해야 PASS.
+옵셔널/null 가능, 타입, 이름이 모두 일치해야 PASS. **민감 컬럼(`*_password_hash`, `email` 원본)이 클라이언트 응답에 들어 있으면 즉시 FAIL.**
 
 ### 3. 디자인 토큰 정합성
 
@@ -64,18 +71,25 @@ hex 값 한 글자라도 다르면 FAIL. designer 산출물에 없는데 코드�
 
 ```
 화면: 약속 만들기 (/new)
-  액션: "약속 만들기" 버튼 클릭 → meet 생성 → /meet/[id]로 이동
-  코드: app/new/page.tsx 에 onSubmit 핸들러 + router.push 존재 → PASS
+  액션: 마지막 단계 "만들기" 버튼 → POST /api/events → /e/{slug}/manage 이동
+  코드: app/new/page.tsx 의 onSubmit + fetch('/api/events', { method: 'POST' }) + router.push → PASS
+
+화면: 이벤트 응답 (/e/[slug])
+  액션: 드래그로 슬롯 선택 → "응답 저장" → POST /api/events/[slug]/responses
+  코드: TimeGrid의 pointer 핸들러 + 제출 핸들러 + fetch UPSERT → PASS
 ```
 
-### 6. 빌드/타입체크
+### 6. 빌드/타입체크 + 보안 (모든 명령은 프로젝트 루트에서)
 
 ```bash
-cd moyeolock
 npm run build
+grep -r "SellD_DB\|REMOVEGIF_DB\|ReClimbing_DB" --exclude-dir=node_modules .
+grep -rn "USE \|CREATE DATABASE\|DROP DATABASE" db/migrations/
 ```
 
-통과 안 하면 즉시 FAIL.
+- 빌드 통과 + TS 에러 0이 아니면 즉시 FAIL.
+- 금지 DB명이 발견되면 FAIL.
+- 마이그레이션 SQL에 `USE`/`CREATE DATABASE`/`DROP DATABASE`가 발견되면 FAIL.
 
 ## 리포트 형식
 

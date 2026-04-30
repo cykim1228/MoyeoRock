@@ -325,8 +325,10 @@ function EventPageInner() {
 
   if (state === 'loading') {
     return (
-      <main className="flex-1 min-h-[60vh] flex items-center justify-center">
-        <p className="text-fg-soft">불러오는 중...</p>
+      <main className="flex-1 min-h-[60vh] flex items-center justify-center px-4">
+        <div className="max-w-[480px] mx-auto w-full text-center">
+          <p className="text-fg-soft">불러오는 중...</p>
+        </div>
       </main>
     );
   }
@@ -340,14 +342,16 @@ function EventPageInner() {
   if (state === 'notfound' || !data) {
     return (
       <main className="flex-1 min-h-[60vh] flex flex-col items-center justify-center gap-4 px-4">
-        <Wordmark size="medium" />
-        <h1 className="text-xl font-bold text-fg">존재하지 않는 이벤트예요</h1>
-        <Link
-          href="/"
-          className="text-sm text-secondary underline-offset-4 hover:underline"
-        >
-          홈으로 돌아가기
-        </Link>
+        <div className="max-w-[480px] mx-auto w-full flex flex-col items-center gap-4 text-center">
+          <Wordmark size="medium" />
+          <h1 className="text-xl font-bold text-fg">존재하지 않는 이벤트예요</h1>
+          <Link
+            href="/"
+            className="text-sm text-secondary underline-offset-4 hover:underline"
+          >
+            홈으로 돌아가기
+          </Link>
+        </div>
       </main>
     );
   }
@@ -441,36 +445,57 @@ function EventPageInner() {
 
       <div className="flex-1 max-w-[920px] mx-auto w-full px-4 md:px-5 py-6 flex flex-col gap-6">
         {tab === 'participate' && step === 'identify' && (
-          <section className="flex flex-col gap-4 max-w-[480px]">
-            <h2 className="text-lg font-bold text-fg">이름과 이메일</h2>
-            <p className="text-sm text-fg-soft">
-              이전에 참여한 적이 있다면 같은 이름과 이메일로 입력하면 응답을 수정할 수 있어요.
-            </p>
-            <Input
-              label="이름"
-              placeholder="이름 또는 닉네임"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={40}
-              error={identifyErrors.name}
-            />
-            <Input
-              label="이메일"
-              type="email"
-              placeholder="이전에 참여했다면 같은 이메일을 입력하세요"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              error={identifyErrors.email}
-            />
-            <Button onClick={goNextFromIdentify} fullWidth>
-              다음
-            </Button>
+          <section className="max-w-[480px] mx-auto w-full">
+            <div className="bg-surface rounded-[20px] shadow-sm border border-border p-6 md:p-8 flex flex-col gap-5">
+              <div className="flex items-start gap-3">
+                <span
+                  aria-hidden
+                  className="mt-1.5 inline-block rounded-full shrink-0"
+                  style={{
+                    width: 8,
+                    height: 8,
+                    background: 'var(--color-primary)',
+                  }}
+                />
+                <div className="flex flex-col gap-1.5">
+                  <h2 className="text-lg font-bold text-fg leading-tight">
+                    이름과 이메일을 알려주세요
+                  </h2>
+                  <p className="text-sm text-fg-soft">
+                    이전에 참여한 적이 있다면 같은 이름과 이메일로 입력하면 응답을 수정할 수 있어요.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-col gap-4">
+                <Input
+                  label="이름"
+                  placeholder="이름 또는 닉네임"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  maxLength={40}
+                  error={identifyErrors.name}
+                />
+                <Input
+                  label="이메일"
+                  type="email"
+                  placeholder="이전에 참여했다면 같은 이메일을 입력하세요"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  error={identifyErrors.email}
+                />
+              </div>
+              <Button onClick={goNextFromIdentify} fullWidth>
+                다음
+              </Button>
+            </div>
           </section>
         )}
 
         {tab === 'participate' && step === 'mode' && (
-          <section className="flex flex-col gap-6 max-w-[640px]">
-            <ModeSelector value={mode} onChange={setMode} />
+          <section className="max-w-[640px] mx-auto w-full flex flex-col gap-5">
+            <div className="bg-surface rounded-[20px] shadow-sm border border-border p-6 md:p-8">
+              <ModeSelector value={mode} onChange={setMode} />
+            </div>
             <div className="flex items-center gap-2 justify-end">
               <Button variant="secondary" onClick={() => setStep('identify')}>
                 이전
@@ -481,8 +506,8 @@ function EventPageInner() {
         )}
 
         {tab === 'participate' && step === 'grid' && (
-          <section className="flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-3 flex-wrap">
+          <section className="max-w-[920px] mx-auto w-full flex flex-col gap-5">
+            <div className="bg-surface-sunken rounded-[12px] px-4 py-3 flex items-center justify-between gap-3 flex-wrap border border-border">
               <div className="flex items-center gap-3 flex-wrap">
                 <span
                   className="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold"
@@ -543,35 +568,58 @@ function EventPageInner() {
         )}
 
         {tab === 'status' && (
-          <section className="flex flex-col gap-6">
+          <section className="max-w-[920px] mx-auto w-full flex flex-col gap-8">
             {responses.length === 0 ? (
-              <EmptyState
-                title="아직 아무도 응답하지 않았어요"
-                description="친구들에게 링크를 보내주세요"
-                action={
-                  <Button variant="secondary" onClick={copyShareLink}>
-                    링크 복사
-                  </Button>
-                }
-              />
+              <div className="max-w-[480px] mx-auto w-full">
+                <EmptyState
+                  title="아직 아무도 응답하지 않았어요"
+                  description="친구들에게 링크를 보내주세요"
+                  action={
+                    <Button variant="secondary" onClick={copyShareLink}>
+                      링크 복사
+                    </Button>
+                  }
+                />
+              </div>
             ) : (
               <>
                 <BestTimeCard best={best} />
-                <Heatmap
-                  dateStart={event.dateStart}
-                  dateEnd={event.dateEnd}
-                  excludedDates={event.excludedDates}
-                  timeStart={event.timeStart}
-                  timeEnd={event.timeEnd}
-                  responses={responses}
-                  myEmailMasked={myMasked || undefined}
-                  highlightedEmail={highlight}
-                  isDragging={isDragging}
-                />
+
                 <div className="flex flex-col gap-3">
-                  <h2 className="text-lg font-bold text-fg">
-                    참여자 ({responses.length}명)
-                  </h2>
+                  <div className="flex items-center gap-3">
+                    <span
+                      aria-hidden
+                      className="inline-block rounded-full shrink-0"
+                      style={{
+                        width: 8,
+                        height: 8,
+                        background: 'var(--color-primary)',
+                      }}
+                    />
+                    <h2 className="text-lg font-bold text-fg">전체 응답 현황</h2>
+                  </div>
+                  <Heatmap
+                    dateStart={event.dateStart}
+                    dateEnd={event.dateEnd}
+                    excludedDates={event.excludedDates}
+                    timeStart={event.timeStart}
+                    timeEnd={event.timeEnd}
+                    responses={responses}
+                    myEmailMasked={myMasked || undefined}
+                    highlightedEmail={highlight}
+                    isDragging={isDragging}
+                  />
+                </div>
+
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <h2 className="text-lg font-bold text-fg">
+                      참여자 ({responses.length}명)
+                    </h2>
+                    <p className="text-xs text-muted">
+                      참여자를 누르면 그 사람의 응답만 강조해 볼 수 있어요
+                    </p>
+                  </div>
                   <ParticipantList
                     responses={responses}
                     myEmailMasked={myMasked || undefined}
@@ -579,16 +627,19 @@ function EventPageInner() {
                     onSelect={setHighlight}
                   />
                 </div>
-                <div>
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      setTab('participate');
-                      setStep('identify');
-                    }}
-                  >
-                    내 응답 수정하기
-                  </Button>
+
+                <div className="flex justify-center pt-2 border-t border-border">
+                  <div className="pt-4">
+                    <Button
+                      variant="ghost"
+                      onClick={() => {
+                        setTab('participate');
+                        setStep('identify');
+                      }}
+                    >
+                      내 응답 수정하기
+                    </Button>
+                  </div>
                 </div>
               </>
             )}

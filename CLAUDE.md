@@ -90,3 +90,7 @@ MoyeoLock/                          # 로컬 폴더명. 깃 레포는 MoyeoRock�
 | 2026-04-30 | JSON 파일 영속화 → MySQL RDS(`MTVS_DB`) + mysql2로 변경 | PM 데이터 모델, 구현 스킬, Dev 코드 | 기존 운영 RDS 재사용으로 인프라 단순화 + 동시성/백업 견고화 |
 | 2026-04-30 | timestamp 컬럼 BIGINT(unix ms) → DATETIME(3) + `schema_migrations` 추적 도입 | DB 스키마, repo, serialize | RDS 콘솔 가독성 개선 + 향후 마이그레이션 멱등성 |
 | 2026-04-30 | 폴더 재구조화 (Next.js 코드 루트로 이동) + 레포 이름 MoyeoRock | 전체 | 깃허브 푸시 준비 |
+| 2026-04-30 | 하네스 드리프트 9건 동기화 | agents/{dev,qa,designer}.md + skills/{product-planning,integration-qa,moyeolock-build} | 정의 파일이 옛 가정(URL hash, `moyeolock/` 하위, 자물쇠 모티브, 3화면)에 머물러 있어 MySQL/루트/4단계/5화면/樂-only 최신 컨텍스트로 일치화 |
+| 2026-04-30 | 백엔드 mysql2(RDS MTVS_DB) → Prisma Postgres (Vercel Marketplace 무료) 전환 | package.json, prisma/, lib/{db→prisma,repo}.ts, .env.example, db/, scripts/ | 다른 서비스가 사용 중인 RDS 인바운드 정책 변경 부담 회피 + Vercel과 같은 region 통합으로 latency/관리 단순화 |
+| 2026-04-30 | 이벤트 참여 페이지 데스크톱 가운데 정렬 + 단계별 카드 레이아웃 폴리싱 | app/e/[slug]/page.tsx | 데스크톱 좌측 쏠림 + 시각 위계 부족 피드백 |
+| 2026-04-30 | 메인 hero 카피("함께 모여서 즐기자!") + 푸터 슬로건/copyright 변경 + 메인/푸터/헤더 비주얼 폴리싱 | app/page.tsx, components/GlobalHeader.tsx, components/GlobalFooter.tsx | 사용자 톤앤매너 피드백 ("즐거움" 강조) + 운영자 명의 정정 |

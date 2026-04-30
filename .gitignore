@@ -53,3 +53,4 @@ next-env.d.ts
 /_workspace/
 /_workspace_prev/
 /moyeolock_prev/
+.env*.local

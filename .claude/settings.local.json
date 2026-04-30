@@ -3,7 +3,18 @@
     "allow": [
       "Bash(npx create-next-app@latest moyeolock --typescript --tailwind --app --eslint --no-src-dir --import-alias \"@/*\" --use-npm --yes)",
       "Bash(npm run *)",
-      "mcp__Claude_Preview__preview_start"
+      "mcp__Claude_Preview__preview_start",
+      "Bash(rm -f package-lock.json)",
+      "Bash(npm install *)",
+      "Bash(npm view *)",
+      "Bash(npx next *)",
+      "Bash(npx tsc *)",
+      "Bash(node -e \"const {z} = require\\('zod'\\); const s = z.object\\({name: z.string\\(\\).trim\\(\\).min\\(1\\).max\\(80\\)}\\); console.log\\('empty:', s.safeParse\\({name:''}\\).success\\); console.log\\('hello:', s.safeParse\\({name:'안녕하세요'}\\).success\\); console.log\\('with space:', s.safeParse\\({name:'  test  '}\\).success\\);\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/e/preview-test-slug)",
+      "Bash(curl -s http://localhost:3000/e/preview-test-slug)",
+      "Bash(curl -s \"http://localhost:3000/e/preview-test-slug\")",
+      "Bash(curl -s \"http://localhost:3000/api/events\")",
+      "Bash(curl -s -o /dev/null -w \"Status: %{http_code}\\\\n\" \"http://localhost:3000/\")"
     ]
   }
 }

@@ -1,0 +1,55 @@
+// 모여락 (모여 + 樂) Prisma 스키마
+//
+// Postgres (Vercel Marketplace의 Prisma Postgres 무료 플랜) 기반.
+// - DATABASE_URL 은 `prisma+postgres://...` (Prisma Accelerate 프로토콜) — 런타임 쿼리용
+// - POSTGRES_URL 은 일반 PG 연결 문자열 — `prisma migrate` 등 마이그레이션 도구가 사용
+//
+// MySQL 시절 스키마(db/migrations/001_init.sql) 와 1:1 대응:
+//   events: PK slug(VARCHAR32), excluded_dates JSON, time_start/end SmallInt, password hashes VARCHAR60
+//   responses: BigInt PK, FK event_slug ON DELETE CASCADE, UNIQUE(event_slug, email)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("POSTGRES_URL")
+}
+
+model Event {
+  slug               String   @id @db.VarChar(32)
+  name               String   @db.VarChar(120)
+  dateStart          DateTime @map("date_start") @db.Date
+  dateEnd            DateTime @map("date_end") @db.Date
+  excludedDates      Json     @map("excluded_dates")
+  timeStart          Int      @map("time_start") @db.SmallInt
+  timeEnd            Int      @map("time_end") @db.SmallInt
+  accessPasswordHash String?  @map("access_password_hash") @db.VarChar(60)
+  adminPasswordHash  String   @map("admin_password_hash") @db.VarChar(60)
+  createdAt          DateTime @map("created_at") @db.Timestamp(3)
+  updatedAt          DateTime @map("updated_at") @db.Timestamp(3)
+
+  responses Response[]
+
+  @@index([createdAt])
+  @@map("events")
+}
+
+model Response {
+  id               BigInt   @id @default(autoincrement())
+  eventSlug        String   @map("event_slug") @db.VarChar(32)
+  name             String   @db.VarChar(60)
+  email            String   @db.VarChar(254)
+  availableSlots   Json     @map("available_slots")
+  unavailableSlots Json     @map("unavailable_slots")
+  submittedAt      DateTime @map("submitted_at") @db.Timestamp(3)
+  updatedAt        DateTime @map("updated_at") @db.Timestamp(3)
+
+  event Event @relation(fields: [eventSlug], references: [slug], onDelete: Cascade)
+
+  @@unique([eventSlug, email], name: "uniq_event_user")
+  @@index([eventSlug])
+  @@map("responses")
+}

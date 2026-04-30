@@ -7,40 +7,46 @@
 ## 기술 스택
 
 - Next.js (App Router) + TypeScript + Tailwind CSS v4
-- MySQL (`mysql2/promise` Pool, prepared statements)
+- Postgres (Vercel Marketplace의 Prisma Postgres 무료 플랜) + Prisma ORM + Accelerate
 - 비밀번호: `bcryptjs` / 검증: `zod` / ID: `nanoid`
-- 자체 SQL 마이그레이션 (`db/migrations/*.sql` + `npm run db:migrate`, `schema_migrations` 추적)
+- 마이그레이션: Prisma Migrate (`prisma/migrations/*`)
 
 ## 시작하기
 
-### 1. 의존성 설치
+### 1. Vercel 환경변수 가져오기
+
+Vercel 프로젝트(`moyeo-rock`)에 Prisma Postgres 통합이 연결되어 있으면 다음 명령으로 환경변수가 `.env.local`에 자동 주입됩니다.
 
 ```bash
-npm install
+npm i -g vercel        # 처음 한 번
+vercel link            # 처음 한 번 — 이 디렉토리를 Vercel 프로젝트에 연결
+vercel env pull .env.local
 ```
 
-### 2. 환경변수 설정
-
-`.env.example`을 복사해 `.env.local`을 만든 뒤 값을 채워주세요. `.env.local`은 git에 커밋되지 않습니다.
+`.env.local` 에는 아래 변수들이 들어옵니다.
 
 ```
-DB_HOST=...
-DB_PORT=3306
-DB_NAME=MTVS_DB
-DB_USERNAME=...
-DB_PASSWORD=...
-APP_SECRET=<랜덤 32자 이상>
+DATABASE_URL=prisma+postgres://...      # Accelerate 프로토콜 (런타임 쿼리)
+POSTGRES_URL=postgres://...             # 직결 (마이그레이션 도구용)
+PRISMA_DATABASE_URL=...
+APP_SECRET=<랜덤 32자 이상 — 직접 채우거나 Vercel에 등록>
 ```
 
-> **다른 DB 보호:** 같은 RDS 인스턴스에 있는 다른 데이터베이스에는 절대 영향이 없도록, mysql2 connection의 `database` 옵션을 `DB_NAME`으로만 지정합니다. 마이그레이션 SQL에는 `USE` / `CREATE DATABASE` / `DROP DATABASE` 문장을 쓸 수 없으며 스크립트가 거부합니다. `DB_NAME`이 다른 서비스 DB와 일치하면 마이그레이션이 차단됩니다.
+### 2. 의존성 설치
+
+```bash
+npm install            # postinstall 에서 prisma generate 자동 실행
+```
 
 ### 3. 마이그레이션
 
+최초 1회 / 스키마 변경 시 로컬에서 마이그레이션 파일을 생성합니다.
+
 ```bash
-npm run db:migrate
+npx prisma migrate dev --name init
 ```
 
-`DB_NAME` 데이터베이스가 없으면 자동 생성됩니다. `events` / `responses` / `schema_migrations` 테이블이 생성되며, 이미 적용된 마이그레이션은 자동으로 건너뜁니다.
+생성된 `prisma/migrations/*` 폴더는 git에 커밋합니다. 배포 시 `npm run build` 가 `prisma migrate deploy && next build` 를 실행하므로 운영 DB에 자동 적용됩니다.
 
 ### 4. 개발 서버
 
@@ -50,14 +56,15 @@ npm run dev
 
 → http://localhost:3000
 
-### 5. 프로덕션 빌드
+### 5. 프로덕션 빌드 & 배포
 
 ```bash
-npm run build
-npm start
+git push               # Vercel 자동 배포
+# 또는
+vercel deploy
 ```
 
-DB 연결 없이도 빌드는 통과합니다(런타임 검증).
+로컬에서 빌드만 검증하려면 `DATABASE_URL` 이 채워진 상태에서 `npm run build` 를 실행합니다.
 
 ## 화면 구조
 
@@ -83,8 +90,8 @@ DB 연결 없이도 빌드는 통과합니다(런타임 검증).
 
 | 테이블 | 핵심 컬럼 |
 |--------|----------|
-| `events` | `slug` (PK), `name`, `date_start/end` (DATE), `excluded_dates` (JSON), `time_start/end`, `access_password_hash` (NULL 허용), `admin_password_hash`, `created_at/updated_at` (DATETIME(3)) |
-| `responses` | `id`, `event_slug` (FK CASCADE), `name`, `email` (정규화), `available_slots` (JSON), `unavailable_slots` (JSON), `submitted_at/updated_at` (DATETIME(3)). UNIQUE (`event_slug`, `email`) |
+| `events` | `slug` (PK), `name`, `date_start/end` (DATE), `excluded_dates` (JSONB), `time_start/end` (SmallInt), `access_password_hash` (NULL 허용), `admin_password_hash`, `created_at/updated_at` (Timestamp(3)) |
+| `responses` | `id` (BigInt), `event_slug` (FK CASCADE), `name`, `email` (정규화), `available_slots` (JSONB), `unavailable_slots` (JSONB), `submitted_at/updated_at` (Timestamp(3)). UNIQUE (`event_slug`, `email`) |
 
 응답은 `(event_slug, email)` UPSERT로 누적/수정됩니다. 같은 이벤트에서 같은 이메일은 하나의 행만 존재.
 

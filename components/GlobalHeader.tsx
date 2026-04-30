@@ -7,6 +7,8 @@ import { Wordmark } from './Wordmark';
  * 모든 페이지 공통 글로벌 헤더 (sticky 56px)
  * 좌측: §37 Wordmark "모여樂" (medium)
  * 우측: 빈 슬롯 (P1 확장 자리)
+ *
+ * 데스크톱에서는 max-w-[1080px] mx-auto 컨테이너로 가운데 정렬.
  */
 export function GlobalHeader() {
   return (
@@ -14,16 +16,16 @@ export function GlobalHeader() {
       role="banner"
       className="sticky top-0 z-30 border-b border-border"
       style={{
-        background: 'rgba(250, 247, 242, 0.95)',
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
+        background: 'rgba(250, 247, 242, 0.85)',
+        backdropFilter: 'blur(10px) saturate(140%)',
+        WebkitBackdropFilter: 'blur(10px) saturate(140%)',
       }}
     >
-      <div className="h-14 flex items-center justify-between px-4 md:px-6">
+      <div className="max-w-[1080px] mx-auto w-full h-14 flex items-center justify-between px-4 md:px-6">
         <Link
           href="/"
           aria-label="모여락 홈"
-          className="inline-flex items-center rounded-md hover:bg-surface-sunken px-1 py-1 transition-colors"
+          className="inline-flex items-center rounded-md hover:bg-surface-sunken px-2 py-1 -mx-2 transition-colors"
         >
           <Wordmark size="medium" />
         </Link>

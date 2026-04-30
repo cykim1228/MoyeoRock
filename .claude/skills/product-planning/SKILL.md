@@ -5,7 +5,7 @@ description: 모여락 같은 경량 웹 서비스의 제품 기획서, 사용�
 
 # Product Planning 스킬
 
-DB 없는 웹 서비스의 제품 기획 산출물을 작성한다. 4종 산출물로 구성하며, 각각 명확한 역할을 가진다.
+Next.js + MySQL 기반 경량 웹 서비스의 제품 기획 산출물을 작성한다. 4종 산출물로 구성하며, 각각 명확한 역할을 가진다.
 
 ## 산출물 구조
 
@@ -14,7 +14,7 @@ DB 없는 웹 서비스의 제품 기획 산출물을 작성한다. 4종 산출�
 | `01_pm_prd.md` | 제품 한 줄 정의, 타겟, 핵심 가치, 가정/제약, 기능 목록 (P0/P1) |
 | `01_pm_flow.md` | 사용자 플로우 (Mermaid) — 호스트/참여자 두 시나리오 |
 | `01_pm_screens.md` | 화면별 명세 — 목적, 표시 데이터, 액션, 상태 전이 |
-| `01_pm_data-model.md` | 데이터 구조 — 인터페이스 정의, URL/localStorage 매핑 |
+| `01_pm_data-model.md` | 데이터 구조 — TS 인터페이스 + DB 스키마(events/responses) + API 매핑 |
 
 ## PRD 템플릿
 
@@ -32,8 +32,9 @@ DB 없는 웹 서비스의 제품 기획 산출물을 작성한다. 4종 산출�
 - {가치 2}
 
 ## 가정 (Assumptions)
-- {DB 없는 제약을 어떻게 우회하는지}
+- {RDS `MTVS_DB` 단일 DB 사용 — 다른 DB 영향 없음}
 - {참여 인원 상한 등}
+- {비밀번호 정책 — access(선택) / manage(필수)}
 
 ## 기능 — P0 (MVP)
 - [ ] {기능 1}
@@ -56,58 +57,86 @@ DB 없는 웹 서비스의 제품 기획 산출물을 작성한다. 4종 산출�
 **목적:** {한 줄}
 
 **표시 데이터:**
-- {필드명}: {출처(URL hash / localStorage / 정적)}
+- {필드명}: {출처(API 엔드포인트 / 쿠키 / URL 파라미터 / 정적)}
 
 **액션:**
-- {버튼/입력}: {동작} → {결과 화면 또는 상태 변경}
+- {버튼/입력}: {동작 → API 호출 / 라우팅 / 상태 변경}
 
 **상태 전이:**
 - 초기: {기본}
 - {조건}: {변경된 상태}
 
 **엣지 케이스:**
-- {URL hash가 깨졌을 때}
-- {localStorage 차단 시}
+- {잘못된 슬러그 / 비밀번호 오류 / 네트워크 실패}
+- {호스트 권한 없을 때 / 응답 마감 후}
 ```
 
 ## 데이터 모델 작성 원칙
 
-1. **TypeScript 인터페이스 형태로** — dev가 그대로 `lib/types.ts`에 옮길 수 있게
-2. **각 필드의 저장 위치 명시** — URL hash / localStorage / 휘발성
-3. **인코딩 방식 명시** — base64url(JSON) 등
+1. **3-layer 동치성** — TypeScript 인터페이스(`lib/types.ts`) ↔ DB 스키마(`db/migrations/*.sql`) ↔ API 응답 직렬화. 셋이 같은 모양이어야 한다.
+2. **민감정보 분리 명시** — 어느 필드가 클라이언트로 나가고, 어느 필드(비밀번호 해시·원본 이메일)가 서버 전용인지 명시.
+3. **DDL과 인터페이스를 함께** — 컬럼 타입(`VARCHAR(60)`, `DATETIME(3)`, `JSON`)과 TS 타입(`string`, `string`, `string[]`)을 매핑.
 
 ```typescript
-// URL hash로 공유되는 약속 정의
-interface Meet {
-  id: string;        // nanoid 8자
-  title: string;
-  location?: string;
-  candidates: Candidate[];
-  createdAt: number; // unix ms
-}
-
-interface Candidate {
-  date: string;  // YYYY-MM-DD
-  times: string[]; // HH:mm 배열
-}
-
-// localStorage(key: `moyeolock:response:${meetId}`)에 저장되는 응답
-interface Response {
+// lib/types.ts (클라이언트 노출 가능)
+interface Event {
+  slug: string;             // ^[a-zA-Z0-9_-]{3,32}$, nanoid(8) 자동 또는 사용자 지정
   name: string;
-  picks: { date: string; time: string }[]; // 가능한 시간들
+  dateStart: string;        // 'YYYY-MM-DD'
+  dateEnd: string;
+  excludedDates: string[];  // JSON 컬럼
+  timeStart: string;        // 'HH:mm'
+  timeEnd: string;
+  hasAccessPassword: boolean; // 해시 자체는 클라이언트 미노출
+  createdAt: string;        // ISO
+}
+
+interface ResponsePublic {
+  name: string;
+  emailMasked: string;       // 'a***@gmail.com'
+  availableSlots: string[];  // 'YYYY-MM-DDTHH:mm'
+  unavailableSlots: string[];
+  updatedAt: string;
 }
 ```
 
-## 모여락 도메인 핵심 결정
+```sql
+-- db/migrations/001_init.sql (서버 전용 컬럼 포함)
+CREATE TABLE events (
+  slug                 VARCHAR(32)  PRIMARY KEY,
+  name                 VARCHAR(120) NOT NULL,
+  date_start           DATE         NOT NULL,
+  date_end             DATE         NOT NULL,
+  excluded_dates       JSON         NOT NULL,
+  time_start           CHAR(5)      NOT NULL,
+  time_end             CHAR(5)      NOT NULL,
+  access_password_hash CHAR(60)     NULL,    -- bcrypt, NULL이면 비공개 아님
+  manage_password_hash CHAR(60)     NOT NULL,
+  created_at           DATETIME(3)  NOT NULL
+);
+
+CREATE TABLE responses (
+  id                BIGINT AUTO_INCREMENT PRIMARY KEY,
+  event_slug        VARCHAR(32) NOT NULL,
+  name              VARCHAR(60) NOT NULL,
+  email             VARCHAR(254) NOT NULL,   -- 서버 전용, 마스킹 후 노출
+  available_slots   JSON NOT NULL,
+  unavailable_slots JSON NOT NULL,
+  submitted_at      DATETIME(3) NOT NULL,
+  updated_at        DATETIME(3) NOT NULL,
+  UNIQUE KEY uk_event_email (event_slug, email),
+  FOREIGN KEY (event_slug) REFERENCES events(slug) ON DELETE CASCADE
+);
+```
+
+## 모여락 도메인 핵심 결정 (4단계 프로세스)
 
 기획 시 이 점들을 반드시 다룬다:
 
-1. **약속 공유 방식** — 호스트가 만들면 URL이 나오고, 친구들에게 카톡/메시지로 보내는 흐름
-2. **응답 수집 방식** — DB가 없으므로 두 옵션:
-   - (A) 각자 응답을 자기 localStorage에 저장 → 직접 호스트에게 본인 결과 URL 공유
-   - (B) 응답을 URL hash에 누적 인코딩 → 갱신된 URL을 호스트에게 보냄
-   - 본 프로젝트는 **(A) + 호스트가 받은 응답들을 합쳐서 보는 페이지**로 단순화 권장
-3. **확정(Lock) 단계** — 호스트가 "확정" 누르면 최종 시간이 URL에 박혀 공유 가능 (이름의 Lock 의미와 매칭)
+1. **이벤트 만들기** — multi-step 폼(이름 → 날짜 범위/제외일 → 시간대 → 슬러그 → 비밀번호). 슬러그는 사용자 지정 우선, 충돌/검증 실패 시 nanoid(8) 자동.
+2. **링크 공유** — `/e/{slug}` URL을 호스트가 카톡/메시지로 전파. access password가 설정되어 있으면 PasswordGate 통과 필요.
+3. **드래그 응답** — 1시간 단위 그리드, Pointer Events 기반 드래그 다중 선택, "가능한 시간"/"안 되는 시간" 두 모드(상호 배타). 이름+이메일로 식별, 같은 (slug, email)이면 UPSERT로 수정.
+4. **참여 현황** — 히트맵 + 참여자 목록 + 최선 시간 추천. 호스트만 `/e/{slug}/manage`에서 manage password로 진입.
 
 ## 작성 순서
 

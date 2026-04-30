@@ -13,7 +13,7 @@ export interface EventRow {
   time_end: number;            // 1~24 (exclusive)
   access_password_hash: string | null;
   admin_password_hash: string;
-  created_at: string;          // 'YYYY-MM-DD HH:MM:SS.fff' (DATETIME(3), dateStrings:true)
+  created_at: string;          // ISO 8601 ('2026-04-30T12:34:56.000Z')
   updated_at: string;
 }
 
@@ -24,7 +24,7 @@ export interface ResponseRow {
   email: string;               // normalized lowercase
   available_slots: SlotKey[];
   unavailable_slots: SlotKey[];
-  submitted_at: string;        // 'YYYY-MM-DD HH:MM:SS.fff'
+  submitted_at: string;        // ISO 8601
   updated_at: string;
 }
 

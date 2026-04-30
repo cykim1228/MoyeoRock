@@ -43,7 +43,9 @@ PM 명세, Designer 디자인 토큰, Dev 구현 코드를 **동시에 읽어 �
 ### 2. 데이터 모델 정합성
 - PM 데이터 모델의 모든 필드가 `lib/types.ts`에 존재하는가
 - 타입 (string/number/optional)이 일치하는가
-- URL hash 인/디코딩이 데이터 모델 그대로인가
+- DB 스키마(`db/migrations/*.sql`의 events/responses 테이블) ↔ `lib/types.ts` ↔ API 응답 직렬화(`lib/repo.ts`/route.ts)가 동치인가
+- 비밀번호 해시(`access_password_hash`, `manage_password_hash`)와 원본 이메일이 클라이언트 응답에 포함되지 않는가 (이메일은 마스킹)
+- `(event_slug, email)` UNIQUE 제약이 응답 UPSERT 흐름과 일치하는가
 
 ### 3. 디자인 토큰 정합성
 - Designer가 정의한 컬러 토큰 hex 값이 코드에 그대로 반영되었는가
@@ -58,9 +60,11 @@ PM 명세, Designer 디자인 토큰, Dev 구현 코드를 **동시에 읽어 �
 - 각 화면의 PM 명세 액션(버튼 클릭, 폼 제출 등)에 대응하는 핸들러가 코드에 존재하는가
 - 액션 결과(라우팅, 상태 변경)가 명세와 일치하는가
 
-### 6. 빌드/타입체크
-- `cd moyeolock && npm run build` 재실행하여 통과 확인
+### 6. 빌드/타입체크 (모든 명령은 프로젝트 루트에서)
+- `npm run build` 재실행하여 통과 확인
 - TypeScript 에러 0 확인
+- 금지 DB명 미사용 확인: `grep -r "SellD_DB\|REMOVEGIF_DB\|ReClimbing_DB" --exclude-dir=node_modules .` → 결과 없음
+- 마이그레이션 SQL에 `USE`/`CREATE DATABASE`/`DROP DATABASE` 미포함 확인
 
 ## 팀 통신 프로토콜
 

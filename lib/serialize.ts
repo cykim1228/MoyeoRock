@@ -2,12 +2,13 @@ import type { EventPublic, EventRow, ResponsePublic, ResponseRow } from './types
 import { maskEmail } from './email';
 
 /**
- * MySQL DATETIME(3) 문자열('YYYY-MM-DD HH:MM:SS.fff', 서버 UTC)을 unix ms로.
- * mysql2 pool의 timezone:'Z' 설정 + dateStrings:true 결과를 UTC로 해석해야 한다.
+ * 타임스탬프 문자열 → unix ms.
+ * Prisma는 TIMESTAMP(3) 컬럼을 JS Date로 반환하고, repo 계층에서 ISO 8601
+ * 문자열('YYYY-MM-DDTHH:MM:SS.fffZ')로 변환한다. 만일 공백 구분자/Z 누락 변형이
+ * 들어와도 안전하게 파싱하도록 방어 코드를 유지한다.
  */
 function dateTimeStringToMs(s: string): number {
   if (!s) return 0;
-  // 'YYYY-MM-DD HH:MM:SS' or 'YYYY-MM-DD HH:MM:SS.fff' → ISO with explicit UTC
   const iso = s.includes('T') ? s : s.replace(' ', 'T');
   const withZ = /[zZ]|[+-]\d\d:?\d\d$/.test(iso) ? iso : `${iso}Z`;
   const ms = Date.parse(withZ);
