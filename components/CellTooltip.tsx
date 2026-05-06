@@ -33,10 +33,14 @@ function formatHeader(date: string, hour: number, dateOnly?: boolean): string {
   return `${m}월 ${day}일 (${dow}) ${hour}시`;
 }
 
-/** 이름 칩 축약: 4명 이상이면 앞 3개 + "+K명" */
-function abbreviate(names: string[]): { shown: string[]; rest: number } {
-  if (names.length < 4) return { shown: names, rest: 0 };
-  return { shown: names.slice(0, 3), rest: names.length - 3 };
+/**
+ * 이름 칩 안전 한계 — 50명 이내는 모두 그대로 노출.
+ * 그 이상이면 앞 50명 + "외 N명" 폴백 칩 (DOM 폭주 방지, 비현실적인 케이스).
+ */
+const NAME_CHIP_LIMIT = 50;
+function clampNames(names: string[]): { shown: string[]; rest: number } {
+  if (names.length <= NAME_CHIP_LIMIT) return { shown: names, rest: 0 };
+  return { shown: names.slice(0, NAME_CHIP_LIMIT), rest: names.length - NAME_CHIP_LIMIT };
 }
 
 /**
@@ -56,7 +60,7 @@ export function CellTooltip({ open, data, anchor, onClose, id }: CellTooltipProp
     }
     const tipEl = tipRef.current;
     const rect = anchor.getBoundingClientRect();
-    const tipW = tipEl?.offsetWidth ?? 220;
+    const tipW = tipEl?.offsetWidth ?? 280;
     const tipH = tipEl?.offsetHeight ?? 64;
 
     const margin = 8;
@@ -98,8 +102,8 @@ export function CellTooltip({ open, data, anchor, onClose, id }: CellTooltipProp
 
   if (!open || !data) return null;
 
-  const { shown: availShown, rest: availRest } = abbreviate(data.availableNames);
-  const { shown: unavailShown, rest: unavailRest } = abbreviate(data.unavailableNames);
+  const { shown: availShown, rest: availRest } = clampNames(data.availableNames);
+  const { shown: unavailShown, rest: unavailRest } = clampNames(data.unavailableNames);
   const empty = data.availableNames.length === 0 && data.unavailableNames.length === 0;
 
   return (
@@ -113,7 +117,7 @@ export function CellTooltip({ open, data, anchor, onClose, id }: CellTooltipProp
         left: pos?.left ?? -9999,
         top: pos?.top ?? -9999,
         zIndex: 40,
-        maxWidth: 220,
+        maxWidth: 280,
         background: 'var(--color-surface)',
         color: 'var(--color-fg)',
         border: '1px solid var(--color-border)',
@@ -137,14 +141,17 @@ export function CellTooltip({ open, data, anchor, onClose, id }: CellTooltipProp
               <div className="text-xs font-semibold text-muted mb-1">
                 가능 {data.availableNames.length}명
               </div>
-              <div className="flex flex-wrap gap-1">
+              <div
+                className="flex flex-wrap gap-1"
+                style={{ maxHeight: 180, overflowY: 'auto' }}
+              >
                 {availShown.map((n) => (
                   <span
                     key={`a-${n}`}
                     className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold"
                     style={{
-                      background: 'var(--color-primary-soft)',
-                      color: 'var(--color-primary-pressed)',
+                      background: 'var(--color-secondary-soft)',
+                      color: 'var(--color-secondary)',
                     }}
                   >
                     {n}
@@ -154,8 +161,8 @@ export function CellTooltip({ open, data, anchor, onClose, id }: CellTooltipProp
                   <span
                     className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold"
                     style={{
-                      background: 'var(--color-primary-soft)',
-                      color: 'var(--color-primary-pressed)',
+                      background: 'var(--color-secondary-soft)',
+                      color: 'var(--color-secondary)',
                     }}
                   >
                     외 {availRest}명
@@ -170,14 +177,17 @@ export function CellTooltip({ open, data, anchor, onClose, id }: CellTooltipProp
               <div className="text-xs font-semibold text-muted mb-1">
                 불가능 {data.unavailableNames.length}명
               </div>
-              <div className="flex flex-wrap gap-1">
+              <div
+                className="flex flex-wrap gap-1"
+                style={{ maxHeight: 180, overflowY: 'auto' }}
+              >
                 {unavailShown.map((n) => (
                   <span
                     key={`u-${n}`}
                     className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold"
                     style={{
-                      background: 'var(--color-danger-soft)',
-                      color: 'var(--color-danger)',
+                      background: 'var(--color-surface-sunken)',
+                      color: 'var(--color-fg-soft)',
                     }}
                   >
                     {n}
@@ -187,8 +197,8 @@ export function CellTooltip({ open, data, anchor, onClose, id }: CellTooltipProp
                   <span
                     className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold"
                     style={{
-                      background: 'var(--color-danger-soft)',
-                      color: 'var(--color-danger)',
+                      background: 'var(--color-surface-sunken)',
+                      color: 'var(--color-fg-soft)',
                     }}
                   >
                     외 {unavailRest}명

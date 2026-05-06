@@ -55,18 +55,20 @@ export function ParticipantList({
                   나
                 </span>
               )}
-              {/* 응답 모드 배지 — 가벼운 톤으로 어떤 방식으로 응답했는지 표시 */}
+              {/* 응답 모드 배지 — 색상 의미 분리:
+                   - 가능: secondary(파랑) — 가능 vote heatmap 색(주황)과 분리해 categorical 표시
+                   - 불가: surface-sunken(회색) — 중립적이고 약하게 */}
               <span
                 className="text-[10px] px-2 py-0.5 rounded-full font-semibold"
                 style={
                   r.mode === 'available'
                     ? {
-                        background: 'var(--color-primary-soft)',
-                        color: 'var(--color-primary-pressed)',
+                        background: 'var(--color-secondary-soft)',
+                        color: 'var(--color-secondary)',
                       }
                     : {
-                        background: 'var(--color-danger-soft)',
-                        color: 'var(--color-danger)',
+                        background: 'var(--color-surface-sunken)',
+                        color: 'var(--color-fg-soft)',
                       }
                 }
                 title={

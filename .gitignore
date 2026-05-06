@@ -54,3 +54,6 @@ next-env.d.ts
 /_workspace_prev/
 /moyeolock_prev/
 .env*.local
+
+# Claude Code 사용자별 로컬 설정 (권한 캐시 등 — 협업자에 영향)
+.claude/settings.local.json

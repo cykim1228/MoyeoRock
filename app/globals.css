@@ -195,6 +195,29 @@ html {
 }
 
 /*
+ * CalendarGrid (date 모드 전용 월별 캘린더 그리드).
+ * - 활성 셀: .timegrid-cell 도 함께 부여되어 드래그 paint 동작.
+ * - 비활성/excluded 셀: 별도 클래스로 시각 muted 처리만.
+ * 셀 크기/aspect-ratio 등은 인라인 style 로 지정 (CalendarGrid.tsx 참조).
+ */
+.calendar-grid-cell {
+  /* 공통 — 셀 내부 day number 위치 잡기 위해 기본 flex 사용. inline style 로 덮어씀. */
+  box-sizing: border-box;
+}
+button.calendar-grid-cell {
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+button.calendar-grid-cell:disabled {
+  cursor: not-allowed;
+}
+.calendar-grid-cell-muted,
+.calendar-grid-cell-excluded {
+  pointer-events: none;
+}
+
+/*
  * TimeGrid / Heatmap 공용 가로 스크롤 컨테이너.
  * - 모바일에서 그리드가 화면보다 넓을 때 하단에 항시 보이는 가로 스크롤바를 노출.
  *   사용자가 셀 영역 위에서 손가락을 끌면 그대로 paint(셀 선택)가 되지만,

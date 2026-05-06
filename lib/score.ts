@@ -107,18 +107,46 @@ export function aggregateSlots(opts: {
   return Array.from(stats.values());
 }
 
-// 점수 순 추천 (메인 1 + 차순위 2)
-// - 점수 ≤ 0 또는 가능 0명 제외
-// - 동점이면 더 이른 슬롯 (date asc, hour asc)
-export function pickBestSlots(stats: SlotStat[], topN = 3): SlotStat[] {
-  const filtered = stats
-    .filter((s) => s.score > 0 && s.available > 0)
+// 점수 순 추천을 동점 묶음으로 그룹핑.
+//
+// 규칙:
+//  - 가능 0명 슬롯만 제외 (점수 음수여도 후보 — "가장 많은 인원이 가능한 날" 보장)
+//  - 정렬: 점수 desc → 가능 인원 desc → date asc → hour asc (그룹 내 표시 순서)
+//  - 같은 점수 = 같은 순위 (공동 1순위, 공동 2순위 ...)
+//  - 누적 슬롯 수가 minTotal(기본 3)에 도달할 때까지 그룹을 차례로 포함 →
+//    그룹은 통째로 포함하므로 1순위가 5개면 1순위만 5개를 모두 노출하고 끝.
+//
+// 반환: SlotStat[][] (각 원소가 한 순위 그룹). best.length === 0 이면 추천 없음.
+export function pickBestSlots(stats: SlotStat[], minTotal = 3): SlotStat[][] {
+  const sorted = stats
+    .filter((s) => s.available > 0)
     .sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
+      if (b.available !== a.available) return b.available - a.available;
       if (a.date !== b.date) return a.date < b.date ? -1 : 1;
       return a.hour - b.hour;
     });
-  return filtered.slice(0, topN);
+
+  // 같은 score 끼리 묶기
+  const groups: SlotStat[][] = [];
+  for (const s of sorted) {
+    const last = groups[groups.length - 1];
+    if (last && last[0].score === s.score) {
+      last.push(s);
+    } else {
+      groups.push([s]);
+    }
+  }
+
+  // 누적 ≥ minTotal 까지만 포함 (그룹 단위로 잘라냄 — 그룹 내 부분 절단 없음)
+  const out: SlotStat[][] = [];
+  let total = 0;
+  for (const g of groups) {
+    out.push(g);
+    total += g.length;
+    if (total >= minTotal) break;
+  }
+  return out;
 }
 
 // 히트맵 색상 단계 결정 (heat-1 ~ heat-5)
