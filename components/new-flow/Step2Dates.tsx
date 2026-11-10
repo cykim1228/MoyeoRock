@@ -4,6 +4,7 @@ import { DateRangePicker } from '@/components/DateRangePicker';
 import { todayLocalISODate } from '@/components/Calendar';
 import { StepLayout } from './StepLayout';
 import { activeDates, expandDateRange } from '@/lib/dates';
+import { MAX_RANGE_DAYS } from '@/lib/validation';
 
 interface Step2DatesProps {
   dateStart: string;
@@ -29,7 +30,7 @@ export function Step2Dates({
   const active = activeDates(dateStart, dateEnd, excludedDates);
   const filled = !!dateStart && !!dateEnd;
   const reverse = filled && dateStart > dateEnd;
-  const overLimit = all.length > 31;
+  const overLimit = all.length > MAX_RANGE_DAYS;
   const noActive = filled && !reverse && !overLimit && active.length < 1;
   const beforeToday = !!dateStart && dateStart < today;
 
@@ -42,7 +43,7 @@ export function Step2Dates({
           ? reverse
             ? '종료일은 시작일과 같거나 이후여야 해요'
             : overLimit
-              ? '최대 31일까지 선택할 수 있어요'
+              ? `최대 ${MAX_RANGE_DAYS}일까지 선택할 수 있어요`
               : noActive
                 ? '최소 1일은 남겨두세요'
                 : null

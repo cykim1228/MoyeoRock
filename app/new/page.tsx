@@ -19,6 +19,7 @@ import {
   StepTimesSchema,
   StepLinkSchema,
   StepReviewSchema,
+  MAX_RANGE_DAYS,
 } from '@/lib/validation';
 import { activeDates, expandDateRange } from '@/lib/dates';
 import {
@@ -50,7 +51,7 @@ function isStepValid(step: number, s: FormState): boolean {
       });
       if (!base.success) return false;
       const all = expandDateRange(s.dateStart, s.dateEnd);
-      if (all.length < 1 || all.length > 31) return false;
+      if (all.length < 1 || all.length > MAX_RANGE_DAYS) return false;
       const active = activeDates(s.dateStart, s.dateEnd, s.excludedDates);
       return active.length >= 1;
     }

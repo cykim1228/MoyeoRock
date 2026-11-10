@@ -5,6 +5,7 @@ import { DatePickerField } from './DatePickerField';
 import { todayLocalISODate } from './Calendar';
 import { useToast } from './Toast';
 import { expandDateRange, formatDateLabel } from '@/lib/dates';
+import { MAX_RANGE_DAYS } from '@/lib/validation';
 
 interface DateRangePickerProps {
   dateStart: string;
@@ -18,8 +19,6 @@ interface DateRangePickerProps {
   /** 외부에서 검증 결과로 보여주는 에러 (날짜 범위/한도) */
   error?: string | null;
 }
-
-const MAX_DAYS = 31;
 
 export function DateRangePicker({
   dateStart,
@@ -35,7 +34,7 @@ export function DateRangePicker({
     () => expandDateRange(dateStart, dateEnd),
     [dateStart, dateEnd],
   );
-  const overLimit = allDates.length > MAX_DAYS;
+  const overLimit = allDates.length > MAX_RANGE_DAYS;
   const reverseError = !!(dateStart && dateEnd && dateStart > dateEnd);
 
   // 시작일 변경: 종료일이 새 시작일보다 작으면 자동 클램프 + 토스트
@@ -124,7 +123,7 @@ export function DateRangePicker({
         <>
           {overLimit ? (
             <div className="rounded-md p-4 bg-danger-soft text-danger text-sm font-semibold">
-              최대 31일까지 선택할 수 있어요 (현재 {allDates.length}일)
+              최대 {MAX_RANGE_DAYS}일까지 선택할 수 있어요 (현재 {allDates.length}일)
             </div>
           ) : (
             <>

@@ -9,6 +9,9 @@ export const SLOT_REGEX = /^\d{4}-\d{2}-\d{2}@(0\d|1\d|2[0-3])$/;
 // YYYY-MM-DD 정규식
 export const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
+// 이벤트 날짜 범위 상한 (dateStart~dateEnd 포함 일수). 클라이언트/서버 공용 단일 상수.
+export const MAX_RANGE_DAYS = 60;
+
 const dateStr = z.string().regex(DATE_REGEX, 'YYYY-MM-DD 형식이어야 해요');
 const slotKey = z.string().regex(SLOT_REGEX, '슬롯 키 형식이 잘못되었어요');
 
@@ -29,7 +32,7 @@ export const CreateEventSchema = z.object({
   name: z.string().trim().min(1, '약속 이름을 입력해주세요').max(120, '약속 이름은 120자까지 가능해요'),
   dateStart: dateStr,
   dateEnd: dateStr,
-  excludedDates: z.array(dateStr).max(31).default([]),
+  excludedDates: z.array(dateStr).max(MAX_RANGE_DAYS).default([]),
   timeStart: z.number().int().min(0).max(23),
   timeEnd: z.number().int().min(1).max(24),
   granularity: z.enum(['hour', 'date']).default('hour'),
@@ -59,8 +62,8 @@ export const SubmitResponseSchema = z.object({
   name: z.string().trim().min(1, '이름을 입력해주세요').max(60, '이름은 60자까지 가능해요'),
   email: z.string().trim().toLowerCase().email('올바른 이메일을 입력해주세요').max(254),
   mode: z.enum(['available', 'unavailable']),
-  availableSlots: z.array(slotKey).max(31 * 24),
-  unavailableSlots: z.array(slotKey).max(31 * 24),
+  availableSlots: z.array(slotKey).max(MAX_RANGE_DAYS * 24),
+  unavailableSlots: z.array(slotKey).max(MAX_RANGE_DAYS * 24),
 });
 
 export const AccessPasswordSchema = z.object({
@@ -74,7 +77,7 @@ export const UpdateEventSchema = z.object({
     name: z.string().trim().min(1).max(120).optional(),
     dateStart: dateStr.optional(),
     dateEnd: dateStr.optional(),
-    excludedDates: z.array(dateStr).max(31).optional(),
+    excludedDates: z.array(dateStr).max(MAX_RANGE_DAYS).optional(),
     timeStart: z.number().int().min(0).max(23).optional(),
     timeEnd: z.number().int().min(1).max(24).optional(),
     accessPassword: z.union([z.string(), z.null()]).optional(),

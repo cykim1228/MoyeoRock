@@ -18,15 +18,13 @@ import {
   verifyPassword,
 } from '@/lib/auth';
 import { jsonError, jsonOk } from '@/lib/http';
-import { UpdateEventSchema, DeleteEventSchema } from '@/lib/validation';
+import { UpdateEventSchema, DeleteEventSchema, MAX_RANGE_DAYS } from '@/lib/validation';
 import { activeDates, expandDateRange } from '@/lib/dates';
 import type { SlotKey } from '@/lib/types';
 import { parseSlotKey } from '@/lib/dates';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-const MAX_RANGE_DAYS = 31;
 
 export async function GET(
   _req: Request,
@@ -114,7 +112,7 @@ export async function PATCH(
     return jsonError('INVALID_INPUT', '날짜 범위가 잘못됐어요.');
   }
   if (allDates.length > MAX_RANGE_DAYS) {
-    return jsonError('INVALID_INPUT', '최대 31일까지 선택할 수 있어요.');
+    return jsonError('INVALID_INPUT', `최대 ${MAX_RANGE_DAYS}일까지 선택할 수 있어요.`);
   }
   const active = activeDates(dateStart, dateEnd, excludedDates);
   if (active.length === 0) {

@@ -1,6 +1,6 @@
 import 'server-only';
 import { z } from 'zod';
-import { CreateEventSchema } from '@/lib/validation';
+import { CreateEventSchema, MAX_RANGE_DAYS } from '@/lib/validation';
 import { hashPassword } from '@/lib/auth';
 import { generateRandomSlug, isValidSlug } from '@/lib/slug';
 import { insertEvent } from '@/lib/repo';
@@ -9,8 +9,6 @@ import { activeDates, expandDateRange } from '@/lib/dates';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-const MAX_RANGE_DAYS = 31;
 
 export async function POST(req: Request) {
   let body: unknown;
@@ -28,13 +26,13 @@ export async function POST(req: Request) {
     return jsonError('INVALID_INPUT', msg);
   }
 
-  // 추가 검증: 날짜 범위 31일 / 활성 날짜 1일 이상
+  // 추가 검증: 날짜 범위 MAX_RANGE_DAYS일 / 활성 날짜 1일 이상
   const allDates = expandDateRange(input.dateStart, input.dateEnd);
   if (allDates.length === 0) {
     return jsonError('INVALID_INPUT', '날짜 범위가 잘못됐어요.');
   }
   if (allDates.length > MAX_RANGE_DAYS) {
-    return jsonError('INVALID_INPUT', '최대 31일까지 선택할 수 있어요.');
+    return jsonError('INVALID_INPUT', `최대 ${MAX_RANGE_DAYS}일까지 선택할 수 있어요.`);
   }
   const active = activeDates(input.dateStart, input.dateEnd, input.excludedDates);
   if (active.length === 0) {

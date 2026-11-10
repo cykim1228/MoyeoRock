@@ -104,3 +104,4 @@ MoyeoLock/                          # 로컬 폴더명. 깃 레포는 MoyeoRock�
 | 2026-04-30 | 스크롤바 두께 확대(8→14px) + 모여락 톤 그라데이션 디자인 — 모바일 터치 친화 | app/globals.css | 모바일에서 손가락으로 스크롤바 잡기 어려운 문제 + 시각 정돈 |
 | 2026-04-30 | TimeGrid/Heatmap 좌우 스크롤 이동 버튼 + edge fade 추가 — 모바일에서 시스템 스크롤바 두께 변경이 OS 차원에서 막히는 한계 우회 | components/TimeGrid.tsx, components/Heatmap.tsx, components/HorizontalScrollOverlay.tsx (신규) | iOS/Android 네이티브 스크롤바 커스터마이징 무시로 모바일에서 스크롤 단서 부족 |
 | 2026-04-30 | HorizontalScrollOverlay 좌우 버튼을 원형 floating → 그리드 전체 높이 세로 스트립으로 확장 | components/HorizontalScrollOverlay.tsx | 모바일 터치 타겟 확대 + 시각 단서 강화 |
+| 2026-11-10 | 이벤트 날짜 범위 상한 31일 → 60일 (MAX_RANGE_DAYS 상수로 일원화) | lib/validation.ts, app/api/events/*, app/new/page.tsx, components/{DateRangePicker,new-flow/Step2Dates}.tsx | 두 달에 걸친 일정 조율 수요 |
