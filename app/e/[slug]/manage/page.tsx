@@ -12,6 +12,7 @@ import { DateRangePicker } from '@/components/DateRangePicker';
 import { TimeRangePicker } from '@/components/TimeRangePicker';
 import { ToastProvider, useToast } from '@/components/Toast';
 import type { EventPublic } from '@/lib/types';
+import { withBasePath } from '@/lib/paths';
 
 type Phase = 'prompt' | 'editing';
 
@@ -49,7 +50,7 @@ function ManageInner() {
     setVerifying(true);
     setError(null);
     try {
-      const res = await fetch(`/api/events/${encodeURIComponent(slug)}`, {
+      const res = await fetch(withBasePath(`/api/events/${encodeURIComponent(slug)}`), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
@@ -112,7 +113,7 @@ function ManageInner() {
       if (patch.removeAccessPassword) innerPatch.accessPassword = null;
       else if (patch.newAccessPassword) innerPatch.accessPassword = patch.newAccessPassword;
 
-      const res = await fetch(`/api/events/${encodeURIComponent(slug)}`, {
+      const res = await fetch(withBasePath(`/api/events/${encodeURIComponent(slug)}`), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
@@ -156,7 +157,7 @@ function ManageInner() {
   const doDelete = async () => {
     setDeleting(true);
     try {
-      const res = await fetch(`/api/events/${encodeURIComponent(slug)}`, {
+      const res = await fetch(withBasePath(`/api/events/${encodeURIComponent(slug)}`), {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',

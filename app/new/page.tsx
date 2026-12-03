@@ -31,6 +31,7 @@ import {
   type DraftPayload,
 } from '@/components/new-flow/draftCache';
 import type { CreateEventInput, Granularity } from '@/lib/types';
+import { BASE_PATH, withBasePath } from '@/lib/paths';
 
 function clampStep(raw: string | null): number {
   const n = Number(raw);
@@ -261,7 +262,7 @@ function NewEventInner() {
     };
 
     try {
-      const res = await fetch('/api/events', {
+      const res = await fetch(withBasePath('/api/events'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -269,7 +270,7 @@ function NewEventInner() {
       if (res.ok) {
         const data = (await res.json()) as { slug: string };
         safeClearDraft();
-        const url = `${window.location.origin}/e/${data.slug}`;
+        const url = `${window.location.origin}${BASE_PATH}/e/${data.slug}`;
         // 4단계 fallback (silent — 실패해도 navigation은 진행)
         let copied = false;
         if (

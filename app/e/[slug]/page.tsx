@@ -22,6 +22,7 @@ import type { EventPublic, ResponseMode, ResponsePublic, SlotKey, SubmitResponse
 import { aggregateSlots, pickBestSlots } from '@/lib/score';
 import { maskEmail, normalizeEmail } from '@/lib/email';
 import { activeDates, expandDateRange, formatDateRange } from '@/lib/dates';
+import { withBasePath } from '@/lib/paths';
 
 type LoadState = 'loading' | 'gate' | 'ready' | 'notfound';
 type ParticipateStep = 'identify' | 'mode' | 'grid';
@@ -65,7 +66,7 @@ function EventPageInner() {
     if (!slug) return;
     setState('loading');
     try {
-      const res = await fetch(`/api/events/${encodeURIComponent(slug)}`, {
+      const res = await fetch(withBasePath(`/api/events/${encodeURIComponent(slug)}`), {
         credentials: 'same-origin',
         cache: 'no-store',
       });
@@ -124,7 +125,7 @@ function EventPageInner() {
 
   const handleAccess = async (password: string): Promise<{ ok: boolean; error?: string }> => {
     try {
-      const res = await fetch(`/api/events/${encodeURIComponent(slug)}/access`, {
+      const res = await fetch(withBasePath(`/api/events/${encodeURIComponent(slug)}/access`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
@@ -217,7 +218,7 @@ function EventPageInner() {
       unavailableSlots: payloadUnavailable,
     };
     try {
-      const res = await fetch(`/api/events/${encodeURIComponent(slug)}/responses`, {
+      const res = await fetch(withBasePath(`/api/events/${encodeURIComponent(slug)}/responses`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',

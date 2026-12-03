@@ -2,10 +2,15 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { GlobalHeader } from '@/components/GlobalHeader';
 import { GlobalFooter } from '@/components/GlobalFooter';
+import { SITE_ORIGIN, previewMetadata } from '@/lib/og';
+
+const SITE_TITLE = '모여락 — 함께 모여서 가능한 시간을 모아보세요';
+const SITE_DESCRIPTION =
+  '친구들과 가능한 시간을 모아 함께 즐길 약속을 잡는 경량 약속 조율 서비스. 가입 없이 링크 한 번으로.';
 
 export const metadata: Metadata = {
-  title: '모여락 — 함께 모여서 가능한 시간을 모아보세요',
-  description: '친구들과 가능한 시간을 모아 함께 즐길 약속을 잡는 경량 약속 조율 서비스. 가입 없이 링크 한 번으로.',
+  metadataBase: SITE_ORIGIN,
+  ...previewMetadata(SITE_TITLE, SITE_DESCRIPTION, ''),
 };
 
 export const viewport: Viewport = {
