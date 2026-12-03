@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// 짠허브(zzan-hub.vercel.app) 아래 /moyeorock 경로로 서비스된다.
+// 짠허브(zzanzzan.vercel.app) 아래 /moyeorock 경로로 서비스된다.
 const basePath = "/moyeorock";
 
 const nextConfig: NextConfig = {

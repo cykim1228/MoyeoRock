@@ -8,7 +8,7 @@ export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 export const withBasePath = (path: string) => `${BASE_PATH}${path}`;
 
 /** 짠짠이 만든 서비스 모음 (짠허브) 과 형제 서비스 주소 */
-export const ZZAN_HUB_URL = 'https://zzan-hub.vercel.app';
+export const ZZAN_HUB_URL = 'https://zzanzzan.vercel.app';
 export const ZZAN_SERVICES = [
   { name: '짠허브', description: '짠짠 서비스 모음', href: `${ZZAN_HUB_URL}/` },
   { name: '모여락', description: '약속 잡기', href: `${ZZAN_HUB_URL}/moyeorock` },
