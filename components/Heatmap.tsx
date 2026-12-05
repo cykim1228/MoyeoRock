@@ -332,7 +332,7 @@ export function Heatmap({
                       fontSize: 10,
                       lineHeight: '12px',
                       color: 'var(--color-heat-text)',
-                      background: 'rgba(255, 255, 255, 0.85)',
+                      background: 'color-mix(in srgb, var(--color-surface) 85%, transparent)',
                       padding: '0 4px',
                       borderRadius: 8,
                       pointerEvents: 'none',

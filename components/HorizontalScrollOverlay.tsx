@@ -118,9 +118,9 @@ export function HorizontalScrollOverlay({ scrollRef, step = 0.7, buttonWidth = 4
 
   // 가장자리 쪽이 진하고 안쪽이 투명해지는 그라데이션 — 그리드 콘텐츠가 살짝 비치는 톤
   const leftGradient =
-    'linear-gradient(to right, var(--color-surface) 0%, rgba(255, 255, 255, 0.92) 35%, rgba(255, 255, 255, 0.55) 70%, rgba(255, 255, 255, 0) 100%)';
+    'linear-gradient(to right, var(--color-surface) 0%, color-mix(in srgb, var(--color-surface) 92%, transparent) 35%, color-mix(in srgb, var(--color-surface) 55%, transparent) 70%, color-mix(in srgb, var(--color-surface) 0%, transparent) 100%)';
   const rightGradient =
-    'linear-gradient(to left, var(--color-surface) 0%, rgba(255, 255, 255, 0.92) 35%, rgba(255, 255, 255, 0.55) 70%, rgba(255, 255, 255, 0) 100%)';
+    'linear-gradient(to left, var(--color-surface) 0%, color-mix(in srgb, var(--color-surface) 92%, transparent) 35%, color-mix(in srgb, var(--color-surface) 55%, transparent) 70%, color-mix(in srgb, var(--color-surface) 0%, transparent) 100%)';
 
   return (
     <>

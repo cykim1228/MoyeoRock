@@ -22,7 +22,7 @@ export function Chip({
         'transition-colors duration-200',
         excluded
           ? 'bg-surface-sunken text-muted line-through border border-border hover:border-border-strong'
-          : 'bg-primary-soft text-[color:var(--color-primary-pressed)] border border-transparent hover:border-primary',
+          : 'bg-primary-soft text-[color:var(--color-primary-on-soft)] border border-transparent hover:border-primary',
         className,
       ].join(' ')}
       {...rest}

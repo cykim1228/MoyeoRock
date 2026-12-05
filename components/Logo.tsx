@@ -117,7 +117,7 @@ export function Logo({ variant = 'full', size, className, ...rest }: LogoProps) 
         fontSize={30}
         letterSpacing={-1}
       >
-        <text x={78} y={42} fill="#2D2A26">모여</text>
+        <text x={78} y={42} fill="var(--color-fg)">모여</text>
         <text x={148} y={42} fill="#FF7A66">락</text>
       </g>
     </svg>
