@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { RecentEvents } from '@/components/RecentEvents';
 import { Wordmark } from '@/components/Wordmark';
 
 export default function Home() {
@@ -49,6 +50,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <RecentEvents />
 
       {/* How-to 카드 그리드 */}
       <section className="px-5 pb-16 md:pb-20">

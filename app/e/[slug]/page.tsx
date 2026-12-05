@@ -23,6 +23,7 @@ import { aggregateSlots, pickBestSlots } from '@/lib/score';
 import { maskEmail, normalizeEmail } from '@/lib/email';
 import { activeDates, expandDateRange, formatDateRange } from '@/lib/dates';
 import { withBasePath } from '@/lib/paths';
+import { rememberEvent } from '@/lib/recent';
 
 type LoadState = 'loading' | 'gate' | 'ready' | 'notfound';
 type ParticipateStep = 'identify' | 'mode' | 'grid';
@@ -86,6 +87,7 @@ function EventPageInner() {
       const v = (await res.json()) as ViewData;
       setData(v);
       setState('ready');
+      rememberEvent(slug, v.event.name);
     } catch {
       toast.show('네트워크 오류예요', 'error');
       setState('notfound');
