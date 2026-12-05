@@ -55,14 +55,14 @@ export function ModeSwitchModal({ open, onCancel, onConfirm }: ModeSwitchModalPr
             ref={cancelRef}
             type="button"
             onClick={onCancel}
-            className="h-11 px-4 rounded-md text-base font-semibold text-fg-soft hover:bg-surface-sunken hover:text-fg transition-colors"
+            className="h-11 px-5 rounded-pill text-base font-semibold bg-neutral text-fg hover:bg-neutral-hover transition-colors"
           >
             그대로
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="h-11 px-5 rounded-md inline-flex items-center justify-center text-base font-semibold bg-primary text-surface hover:bg-primary-hover active:bg-primary-pressed shadow-sm"
+            className="h-11 px-5 rounded-pill inline-flex items-center justify-center text-base font-semibold bg-ink text-surface hover:bg-ink-hover active:bg-ink-pressed"
           >
             비우고 바꾸기
           </button>

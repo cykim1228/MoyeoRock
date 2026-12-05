@@ -38,7 +38,7 @@ interface HeatmapProps {
  *   - secondary(#5B5FCF, 보라) → "참여자 강조" 전용
  *
  * N = 응답 총 인원, c = 셀의 가능 인원, r = c/N
- *   c == 0 → heat-empty (`#F4EFE6`)
+ *   c == 0 → heat-empty (`#EBE8E1`)
  *   0 < r ≤ 0.2 → 단계 1, alpha 0.25
  *   0.2 < r ≤ 0.4 → 단계 2, alpha 0.45
  *   0.4 < r ≤ 0.6 → 단계 3, alpha 0.65

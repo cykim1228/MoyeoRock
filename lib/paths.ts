@@ -14,4 +14,5 @@ export const ZZAN_SERVICES = [
   { name: '모여락', description: '약속 잡기', href: `${ZZAN_HUB_URL}/moyeorock` },
   { name: '짠내항공', description: '일본 항공권 최저가', href: `${ZZAN_HUB_URL}/zzannae-air/` },
   { name: '미픽', description: '보드게임 기록', href: `${ZZAN_HUB_URL}/meepick` },
+  { name: '짠딜', description: '핫딜 모아 보기', href: `${ZZAN_HUB_URL}/zzandeal/` },
 ] as const;

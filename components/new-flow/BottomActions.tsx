@@ -51,10 +51,10 @@ export function BottomActions({
             step === 1 ? '홈으로 돌아가기' : '이전 단계로 돌아가기'
           }
           className={[
-            'inline-flex items-center justify-center rounded-md',
-            'border-[1.5px] border-border bg-transparent text-fg',
+            'inline-flex items-center justify-center rounded-pill',
+            'bg-neutral text-fg',
             'text-sm font-medium transition-colors',
-            'hover:bg-surface-sunken hover:border-border-strong',
+            'hover:bg-neutral-hover',
             prevDisabled ? 'opacity-50 cursor-not-allowed' : '',
           ].join(' ')}
           style={{
@@ -78,14 +78,13 @@ export function BottomActions({
           aria-disabled={nextDisabled}
           aria-busy={submitting}
           className={[
-            'inline-flex items-center justify-center gap-2 rounded-md',
-            'bg-primary text-white shadow-sm transition-colors',
+            'inline-flex items-center justify-center gap-2 rounded-pill',
+            'bg-ink text-white transition-colors',
             'text-sm',
             isLast ? 'font-bold' : 'font-medium',
-            isLast ? 'shadow-md' : '',
             nextDisabled
               ? 'opacity-50 cursor-not-allowed'
-              : 'hover:bg-primary-hover active:bg-primary-pressed',
+              : 'hover:bg-ink-hover active:bg-ink-pressed',
           ].join(' ')}
           style={{
             flex: '2 1 0',

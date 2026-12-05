@@ -17,7 +17,7 @@ export function GlobalHeader() {
       role="banner"
       className="sticky top-0 z-30 border-b border-border"
       style={{
-        background: 'rgba(250, 247, 242, 0.85)',
+        background: 'rgba(245, 242, 236, 0.86)',
         backdropFilter: 'blur(10px) saturate(140%)',
         WebkitBackdropFilter: 'blur(10px) saturate(140%)',
       }}
@@ -32,7 +32,7 @@ export function GlobalHeader() {
         </Link>
         <a
           href={`${ZZAN_HUB_URL}/`}
-          className="inline-flex items-center gap-1 rounded-pill border border-border px-3 h-8 text-xs font-semibold text-fg-soft hover:bg-surface-sunken transition-colors"
+          className="inline-flex items-center gap-1 rounded-pill bg-neutral px-4 h-9 text-[13px] font-semibold text-fg hover:bg-neutral-hover transition-colors"
         >
           짠짠의 다른 서비스
           <span aria-hidden>→</span>

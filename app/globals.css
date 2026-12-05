@@ -1,6 +1,19 @@
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 @import "tailwindcss";
 
+/*
+ * 디자인 토큰. 바탕·글자·테두리·그림자·둥글기는 Astryx(https://github.com/meta/astryx)의 neutral 테마를 따르고,
+ * 짠허브·짠내항공·짠딜과 같은 값을 쓴다. 버튼은 검정(ink), 보조 버튼은 옅은 회색(neutral)이다.
+ * 코랄(primary)은 모여락의 색으로, 히트맵과 선택한 칸처럼 눈에 띄어야 하는 곳에만 쓴다.
+ */
 @theme {
+  /* Color — Ink (주 버튼) */
+  --color-ink: #1B1B1B;
+  --color-ink-hover: #303030;
+  --color-ink-pressed: #000000;
+  --color-neutral: rgba(0, 0, 0, 0.06);
+  --color-neutral-hover: rgba(0, 0, 0, 0.12);
+
   /* Color — Brand */
   --color-primary: #FF7A66;
   --color-primary-hover: #F26452;
@@ -13,14 +26,14 @@
   --color-accent-soft: #FFF2C8;
 
   /* Color — Surface */
-  --color-bg: #FAF7F2;
+  --color-bg: #F5F2EC;
   --color-surface: #FFFFFF;
-  --color-surface-sunken: #F4EFE6;
-  --color-fg: #2D2A26;
-  --color-fg-soft: #5C564F;
-  --color-muted: #8A847C;
-  --color-border: #E8E2D8;
-  --color-border-strong: #CFC7B9;
+  --color-surface-sunken: #EBE8E1;
+  --color-fg: #000000;
+  --color-fg-soft: #474747;
+  --color-muted: #6A6A6A;
+  --color-border: #E3E0DA;
+  --color-border-strong: #D4D4D4;
 
   /* Color — Status */
   --color-success: #3BA776;
@@ -33,11 +46,11 @@
   /* Color — Heatmap (연속 보간) */
   /* 5단계 묶음(heat-1~5) 폐기. r = countAvailable/N에 따라 alpha 보간. */
   --color-heat-base: var(--color-primary);          /* #FF7A66 — alpha를 r에 따라 변경 */
-  --color-heat-empty: var(--color-surface-sunken);  /* #F4EFE6 — 0명 셀 */
-  --color-heat-text: var(--color-fg);               /* #2D2A26 — 셀 내부 인원 수 글자 */
+  --color-heat-empty: var(--color-surface-sunken);  /* 0명 셀 */
+  --color-heat-text: var(--color-fg);               /* 셀 내부 인원 수 글자 */
 
   /* Font */
-  --font-display: 'Pretendard', -apple-system, BlinkMacSystemFont,
+  --font-display: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont,
                   'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
   --font-body: var(--font-display);
   --font-mono: 'SF Mono', Menlo, Consolas, monospace;
@@ -67,10 +80,10 @@
   --radius-pill: 999px;
 
   /* Shadow */
-  --shadow-xs: 0 1px 2px rgba(45, 42, 38, 0.05);
-  --shadow-sm: 0 2px 6px rgba(45, 42, 38, 0.06);
-  --shadow-md: 0 6px 16px rgba(45, 42, 38, 0.08);
-  --shadow-lg: 0 12px 28px rgba(45, 42, 38, 0.12);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05), 0 4px 8px rgba(0, 0, 0, 0.10);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.10);
+  --shadow-lg: 0 4px 6px rgba(0, 0, 0, 0.10), 0 12px 24px rgba(0, 0, 0, 0.15);
 
   /* Spacing — Tailwind v4는 spacing scale을 단일 변수로 정의 */
   --spacing: 4px;
@@ -88,8 +101,8 @@
 
 /* 추가 CSS 변수 (Tailwind v4 @theme 외 — 직접 var()로 사용) */
 :root {
-  --color-focus-ring: #FFB39E;
-  --color-overlay: rgba(45, 42, 38, 0.48);
+  --color-focus-ring: rgba(0, 116, 226, 0.45);
+  --color-overlay: rgba(0, 0, 0, 0.5);
   --color-unavailable-stripe: rgba(217, 83, 79, 0.25);
   --color-unavailable-stripe-strong: rgba(217, 83, 79, 0.6);
   /* 참여자 강조 시 불가 셀에 덧입히는 보라(secondary) 빗금 — 강조 통일성 */
@@ -252,7 +265,7 @@ button.calendar-grid-cell:disabled {
   background: var(--color-surface-sunken);
   border-radius: var(--radius-pill);
   margin: 0 6px;
-  box-shadow: inset 0 1px 2px rgba(45, 42, 38, 0.06);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 /*
  * thumb — primary-soft → primary 가벼운 그라데이션.
@@ -268,7 +281,7 @@ button.calendar-grid-cell:disabled {
   border-radius: var(--radius-pill);
   border: 3px solid var(--color-surface-sunken);
   background-clip: padding-box;
-  box-shadow: 0 1px 3px rgba(45, 42, 38, 0.12);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   transition:
     background 200ms cubic-bezier(0.2, 0.7, 0.2, 1),
     border-color 200ms cubic-bezier(0.2, 0.7, 0.2, 1),

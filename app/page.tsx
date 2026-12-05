@@ -21,11 +21,11 @@ export default function Home() {
           </div>
 
           {/* 즐거움 강조 카피: 함께 모여서 즐기자! */}
-          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-fg leading-[1.15]">
+          <h1 className="text-3xl md:text-5xl font-normal tracking-tight text-fg leading-[1.2]">
             <span className="sr-only">함께 모여서 즐기자!</span>
             <span aria-hidden>
               함께 모여서{' '}
-              <span style={{ color: 'var(--color-primary)' }}>즐기자!</span>
+              <span className="font-bold" style={{ color: 'var(--color-primary)' }}>즐기자!</span>
             </span>
           </h1>
 
@@ -38,7 +38,7 @@ export default function Home() {
           <div className="flex flex-col items-center gap-3 pt-2">
             <Link
               href="/new"
-              className="inline-flex items-center justify-center gap-2 rounded-pill bg-primary text-surface text-base md:text-lg font-bold h-14 px-8 shadow-md hover:bg-primary-hover hover:shadow-lg active:bg-primary-pressed transition-all"
+              className="inline-flex items-center justify-center gap-2 rounded-pill bg-ink text-surface text-base md:text-lg font-semibold h-14 px-8 hover:bg-ink-hover active:bg-ink-pressed transition-colors"
             >
               약속 만들기
               <span aria-hidden className="text-lg">→</span>

@@ -64,7 +64,7 @@ export function ResumeDraftModal({
           <button
             type="button"
             onClick={onDiscard}
-            className="h-12 md:h-11 px-5 inline-flex items-center justify-center rounded-md text-base font-semibold text-fg-soft hover:bg-surface-sunken hover:text-fg transition-colors"
+            className="h-12 md:h-11 px-5 inline-flex items-center justify-center rounded-pill text-base font-semibold bg-neutral text-fg hover:bg-neutral-hover transition-colors"
           >
             처음부터
           </button>
@@ -72,7 +72,7 @@ export function ResumeDraftModal({
             ref={resumeRef}
             type="button"
             onClick={onResume}
-            className="h-12 md:h-11 px-5 inline-flex items-center justify-center rounded-md text-base font-semibold bg-primary text-surface shadow-sm hover:bg-primary-hover hover:shadow-md active:bg-primary-pressed transition-colors"
+            className="h-12 md:h-11 px-5 inline-flex items-center justify-center rounded-pill text-base font-semibold bg-ink text-surface hover:bg-ink-hover active:bg-ink-pressed transition-colors"
           >
             이어서 작성
           </button>
