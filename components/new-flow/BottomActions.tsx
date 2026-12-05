@@ -79,12 +79,12 @@ export function BottomActions({
           aria-busy={submitting}
           className={[
             'inline-flex items-center justify-center gap-2 rounded-pill',
-            'bg-ink text-white transition-colors',
+            'bg-primary text-white transition-colors',
             'text-sm',
             isLast ? 'font-bold' : 'font-medium',
             nextDisabled
               ? 'opacity-50 cursor-not-allowed'
-              : 'hover:bg-ink-hover active:bg-ink-pressed',
+              : 'hover:bg-primary-hover active:bg-primary-pressed',
           ].join(' ')}
           style={{
             flex: '2 1 0',

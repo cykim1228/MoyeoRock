@@ -62,7 +62,7 @@ export function ModeSwitchModal({ open, onCancel, onConfirm }: ModeSwitchModalPr
           <button
             type="button"
             onClick={onConfirm}
-            className="h-11 px-5 rounded-pill inline-flex items-center justify-center text-base font-semibold bg-ink text-surface hover:bg-ink-hover active:bg-ink-pressed"
+            className="h-11 px-5 rounded-pill inline-flex items-center justify-center text-base font-semibold bg-primary text-surface hover:bg-primary-hover active:bg-primary-pressed"
           >
             비우고 바꾸기
           </button>
