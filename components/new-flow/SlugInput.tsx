@@ -16,7 +16,7 @@ export function SlugInput({
   onChange,
   disabled = false,
   hasError = false,
-  prefix = 'moyeolock.com/e/',
+  prefix = '/moyeorock/e/',
   inputId,
   ariaLabel,
 }: SlugInputProps) {

@@ -87,7 +87,7 @@ export function Step4Link({
             )}
             {!slugError && customValid && slugTrim.length > 0 && (
               <p className="mt-2 text-xs text-fg-soft" style={{ overflowWrap: 'anywhere' }}>
-                미리보기: <span className="font-mono text-fg">moyeolock.com/e/{slugTrim}</span>
+                미리보기: <span className="font-mono text-fg">zzanzzan.vercel.app/moyeorock/e/{slugTrim}</span>
               </p>
             )}
           </div>

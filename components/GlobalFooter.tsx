@@ -59,7 +59,7 @@ export function GlobalFooter() {
           className="text-xs"
           style={{ color: 'var(--color-muted)' }}
         >
-          Copyright 2026. 심야게임방 Co. All rights reserved.
+          © 2026 ZzanZzan All rights reserved.
         </p>
       </div>
     </footer>

@@ -90,8 +90,8 @@ export function Step5Review({
       label: '링크',
       value:
         slugMode === 'auto'
-          ? 'moyeolock.com/e/(자동 생성)'
-          : `moyeolock.com/e/${slug.trim() || '(미입력)'}`,
+          ? 'zzanzzan.vercel.app/moyeorock/e/(자동 생성)'
+          : `zzanzzan.vercel.app/moyeorock/e/${slug.trim() || '(미입력)'}`,
       onEdit: () => onJump(4),
       editAriaLabel: '링크 수정하기',
     },
