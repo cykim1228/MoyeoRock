@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AdSlot } from '@/components/AdSlot';
 import { RecentEvents } from '@/components/RecentEvents';
 import { Wordmark } from '@/components/Wordmark';
 
@@ -132,6 +133,10 @@ export default function Home() {
             </li>
           </ol>
         </div>
+      </section>
+
+      <section className="px-5 pb-16 md:pb-20">
+        <AdSlot slot="landing" className="max-w-[960px] mx-auto w-full" />
       </section>
     </main>
   );

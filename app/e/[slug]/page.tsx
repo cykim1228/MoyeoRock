@@ -11,6 +11,7 @@ import { TimeGrid } from '@/components/TimeGrid';
 import { Heatmap } from '@/components/Heatmap';
 import { ParticipantList } from '@/components/ParticipantList';
 import { BestTimeCard } from '@/components/BestTimeCard';
+import { AdSlot } from '@/components/AdSlot';
 import { PasswordGate } from '@/components/PasswordGate';
 import { EmptyState } from '@/components/EmptyState';
 import { ToastProvider, useToast } from '@/components/Toast';
@@ -712,6 +713,8 @@ function EventPageInner() {
                     onSelect={setHighlight}
                   />
                 </div>
+
+                <AdSlot slot="status" />
 
                 <div className="flex justify-center pt-2 border-t border-border">
                   <div className="pt-4">
