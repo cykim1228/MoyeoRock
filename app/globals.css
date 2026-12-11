@@ -421,3 +421,7 @@ button.calendar-grid-cell:disabled {
 .moyeo-scroll-strip:active {
   transform: scaleX(0.96);
 }
+
+/* 광고가 막힌 자리의 회색 바탕 (components/Mascot.tsx) */
+.zz-mascot { background: #e4e4e4; }
+:root[data-theme="dark"] .zz-mascot { background: #2f2f2f; }
