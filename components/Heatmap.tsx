@@ -61,9 +61,9 @@ function heatBackground(
   else if (r <= 0.6) alpha = 0.65;
   else if (r <= 0.8) alpha = 0.85;
   else alpha = 1.0;
-  // 강조 모드: secondary (보라 #5B5FCF). 비강조: primary (주황 #FF7A66).
-  const rgb = highlightTint ? '91, 95, 207' : '255, 122, 102';
-  return `rgba(${rgb}, ${alpha.toFixed(3)})`;
+  // 강조 모드: highlight-base (보라). 비강조: heat-base (코랄). 테마마다 토큰 값이 다르다.
+  const base = highlightTint ? 'var(--color-highlight-base)' : 'var(--color-heat-base)';
+  return `color-mix(in oklch, ${base} ${Math.round(alpha * 100)}%, var(--color-heat-floor))`;
 }
 
 /**
@@ -348,7 +348,11 @@ export function Heatmap({
             return {
               inlineBg: bg,
               extraClass: borderClass,
-              dayNumberClass: 'text-fg',
+              // 진한 칸(가능 60% 넘게, 또는 강조된 칸)의 날짜 숫자는 테마에 맞춰 또렷한 색으로
+              dayNumberClass:
+                (isHighlightActive ? isHighlightedAvail : totalN > 0 && c / totalN > 0.6)
+                  ? 'text-[color:var(--color-heat-text-strong)]'
+                  : 'text-fg',
               ariaLabel,
               ariaDescribedBy: tooltipId,
               overlay,
@@ -514,6 +518,9 @@ export function Heatmap({
                           fontSize: 10,
                           lineHeight: '12px',
                           color: 'var(--color-heat-text)',
+                          background: 'color-mix(in srgb, var(--color-surface) 85%, transparent)',
+                          padding: '0 3px',
+                          borderRadius: 6,
                           pointerEvents: 'none',
                         }}
                       >

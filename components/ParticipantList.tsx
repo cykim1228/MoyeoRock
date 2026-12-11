@@ -51,7 +51,7 @@ export function ParticipantList({
             >
               <span className="text-base font-semibold text-fg">{r.name}</span>
               {isMine && (
-                <span className="text-xs px-2 py-0.5 rounded-full bg-primary text-surface font-semibold">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-primary text-on-primary font-semibold">
                   나
                 </span>
               )}

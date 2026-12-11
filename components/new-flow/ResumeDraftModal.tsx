@@ -72,7 +72,7 @@ export function ResumeDraftModal({
             ref={resumeRef}
             type="button"
             onClick={onResume}
-            className="h-12 md:h-11 px-5 inline-flex items-center justify-center rounded-pill text-base font-semibold bg-primary text-surface hover:bg-primary-hover active:bg-primary-pressed transition-colors"
+            className="h-12 md:h-11 px-5 inline-flex items-center justify-center rounded-pill text-base font-semibold bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-pressed transition-colors"
           >
             이어서 작성
           </button>

@@ -11,7 +11,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<Variant, string> = {
   primary:
-    'bg-primary text-surface hover:bg-primary-hover active:bg-primary-pressed disabled:bg-border disabled:text-muted',
+    'bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-pressed disabled:bg-border disabled:text-muted',
   secondary:
     'bg-neutral text-fg hover:bg-neutral-hover active:bg-neutral-hover disabled:text-muted',
   ghost:

@@ -379,7 +379,7 @@ export function Calendar({
 
           if (c.isSelected) {
             // 상태 3: 선택됨
-            classes.push('font-bold text-white');
+            classes.push('font-bold text-on-primary');
             inlineStyle.backgroundColor = 'var(--color-primary)';
           } else if (c.inRange) {
             // 상태 4: range 사이

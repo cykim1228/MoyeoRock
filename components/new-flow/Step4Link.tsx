@@ -116,7 +116,7 @@ function RadioOption({ checked, onSelect, label, helper, children }: RadioOption
       ].join(' ')}
       style={
         checked
-          ? { background: 'color-mix(in srgb, var(--color-primary-soft) 30%, white)' }
+          ? { background: 'color-mix(in srgb, var(--color-primary-soft) 30%, var(--color-surface))' }
           : undefined
       }
     >
@@ -129,7 +129,7 @@ function RadioOption({ checked, onSelect, label, helper, children }: RadioOption
           ].join(' ')}
         >
           {checked && (
-            <span className="block w-2 h-2 rounded-full bg-surface" />
+            <span className="block w-2 h-2 rounded-full bg-on-primary" />
           )}
         </span>
         <div className="min-w-0 flex-1">

@@ -58,7 +58,7 @@ function ModeCard({ mode, selected, onSelect }: ModeCardProps) {
               width: 20,
               height: 20,
               background: 'var(--color-primary)',
-              color: 'var(--color-surface)',
+              color: 'var(--color-on-primary)',
             }}
           >
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none">

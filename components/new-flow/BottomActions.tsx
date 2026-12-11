@@ -30,7 +30,7 @@ export function BottomActions({
     <div
       className="sticky bottom-0 z-10 border-t border-border bg-bg/95 backdrop-blur"
       style={{
-        boxShadow: 'var(--shadow-md)',
+        boxShadow: 'var(--shadow-bar)',
         paddingTop: '12px',
         paddingLeft: '16px',
         paddingRight: '16px',
@@ -79,12 +79,12 @@ export function BottomActions({
           aria-busy={submitting}
           className={[
             'inline-flex items-center justify-center gap-2 rounded-pill',
-            'bg-primary text-white transition-colors',
+            'transition-colors',
             'text-sm',
             isLast ? 'font-bold' : 'font-medium',
             nextDisabled
-              ? 'opacity-50 cursor-not-allowed'
-              : 'hover:bg-primary-hover active:bg-primary-pressed',
+              ? 'bg-border text-muted cursor-not-allowed'
+              : 'bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-pressed',
           ].join(' ')}
           style={{
             flex: '2 1 0',

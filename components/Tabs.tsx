@@ -46,7 +46,7 @@ export function Tabs<T extends string>({
               className={[
                 'px-4 py-2 rounded-full text-sm font-semibold min-h-9 transition-colors duration-200',
                 active
-                  ? `${activeBg} text-surface`
+                  ? `${activeBg} ${pillTone === 'danger' ? 'text-surface' : 'text-on-primary'}`
                   : 'text-fg-soft hover:bg-surface hover:text-fg',
               ].join(' ')}
             >

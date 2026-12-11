@@ -114,7 +114,7 @@ export function Step3Times({
                     background: selected
                       ? 'var(--color-primary)'
                       : 'transparent',
-                    color: 'var(--color-surface)',
+                    color: 'var(--color-on-primary)',
                   }}
                 >
                   {selected && (

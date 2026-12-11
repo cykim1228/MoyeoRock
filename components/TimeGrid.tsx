@@ -205,7 +205,7 @@ export function TimeGrid({
             if (mode === 'available') {
               if (isAvail) {
                 bgClass = 'bg-primary';
-                dayNumberClass = 'text-white';
+                dayNumberClass = 'text-on-primary';
                 title = '가능 (체크)';
               } else if (isUnavail) {
                 bgClass = '';
@@ -214,7 +214,7 @@ export function TimeGrid({
               } else {
                 // 자동 불가 — 옅은 danger tint
                 bgClass = '';
-                inlineBg = 'rgba(217, 83, 79, 0.12)';
+                inlineBg = 'var(--color-auto-unavailable)';
                 title = '자동 불가';
               }
             } else {
@@ -225,7 +225,7 @@ export function TimeGrid({
               } else {
                 // 자동 가능 — 옅은 primary tint
                 bgClass = '';
-                inlineBg = 'rgba(255, 122, 102, 0.18)';
+                inlineBg = 'var(--color-auto-available)';
                 title = '자동 가능';
               }
             }
@@ -341,7 +341,7 @@ export function TimeGrid({
                   } else {
                     // 자동 불가 — 옅은 danger tint
                     bgClass = '';
-                    inlineBg = 'rgba(217, 83, 79, 0.12)';
+                    inlineBg = 'var(--color-auto-unavailable)';
                     title = '자동 불가';
                   }
                 } else {
@@ -352,7 +352,7 @@ export function TimeGrid({
                   } else {
                     // 자동 가능 — 옅은 primary tint
                     bgClass = '';
-                    inlineBg = 'rgba(255, 122, 102, 0.18)';
+                    inlineBg = 'var(--color-auto-available)';
                     title = '자동 가능';
                   }
                 }

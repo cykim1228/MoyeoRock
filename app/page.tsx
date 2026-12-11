@@ -40,7 +40,7 @@ export default function Home() {
           <div className="flex flex-col items-center gap-3 pt-2">
             <Link
               href="/new"
-              className="inline-flex items-center justify-center gap-2 rounded-pill bg-primary text-surface text-base md:text-lg font-semibold h-14 px-8 hover:bg-primary-hover active:bg-primary-pressed transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-pill bg-primary text-on-primary text-base md:text-lg font-semibold h-14 px-8 hover:bg-primary-hover active:bg-primary-pressed transition-colors"
             >
               약속 만들기
               <span aria-hidden className="text-lg">→</span>

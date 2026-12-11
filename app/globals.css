@@ -16,6 +16,8 @@
   --color-primary-hover: #F26452;
   --color-primary-pressed: #D9533F;
   --color-primary-soft: #FFE4DE;
+  /* 코랄(primary) 바탕 위 글자. 밝은 테마는 흰 글자, 어두운 테마는 짠허브처럼 짙은 글자 */
+  --color-on-primary: #FFFFFF;
   --color-secondary: #5B5FCF;
   --color-secondary-hover: #4A4EB8;
   --color-secondary-soft: #E4E5F8;
@@ -106,6 +108,17 @@
   --color-unavailable-stripe-strong: rgba(217, 83, 79, 0.6);
   /* 참여자 강조 시 불가 셀에 덧입히는 보라(secondary) 빗금 — 강조 통일성 */
   --color-highlight-stripe: rgba(91, 95, 207, 0.55);
+  /* 응답 그리드에서 직접 칠하지 않은 칸 — 자동 불가 / 자동 가능 */
+  --color-auto-unavailable: rgba(217, 83, 79, 0.12);
+  --color-auto-available: rgba(255, 122, 102, 0.18);
+  /* 히트맵에서 참여자 한 명을 강조할 때 칸 색 */
+  --color-highlight-base: #5B5FCF;
+  /* 히트맵 칸 색을 섞을 바닥. 밝은 테마는 투명(=알파), 어두운 테마는 칸 바닥색과 oklch 로 섞어 탁해지지 않게 */
+  --color-heat-floor: transparent;
+  /* 진한 히트맵 칸 위 글자 */
+  --color-heat-text-strong: var(--color-fg);
+  /* 응답 현황 하단 고정 바 그림자 (위쪽으로만) */
+  --shadow-bar: 0 -4px 16px rgba(0, 0, 0, 0.06);
 
   --size-cell-min: 44px;
   --size-cell-default: 48px;
@@ -125,17 +138,18 @@
 /*
  * 어두운 테마. <html data-theme="dark">일 때 위 토큰을 덮어쓴다(값은 짠허브·짠내항공·짠딜의 어두운 테마와 같다).
  * data-theme은 app/layout.tsx의 첫 스크립트가 정한다 — 고른 값이 없으면 기기 설정을 따른다.
- * 코랄(primary)은 그 위에 흰 글자를 올려 쓰므로 그대로 둔다.
+ * 코랄(primary) 색은 그대로 두고, 그 위 글자(on-primary)만 짙게 바꿔 또렷하게 한다.
  */
 :root { color-scheme: light; }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --color-neutral: rgba(255, 255, 255, 0.10);
   --color-neutral-hover: rgba(255, 255, 255, 0.16);
-  --color-primary-soft: #4A2A24;
+  --color-primary-soft: #5A3833;
+  --color-on-primary: #2B0D07;
   --color-secondary: #9A9DF0;
   --color-secondary-hover: #B0B2F5;
-  --color-secondary-soft: #2D2E55;
+  --color-secondary-soft: rgba(154, 157, 240, 0.18);
   --color-accent-soft: #453A1C;
   --color-bg: #1B1B1B;
   --color-surface: #262626;
@@ -159,6 +173,14 @@
   --color-primary-on-soft: #FFB1A4;
   --color-overlay: rgba(0, 0, 0, 0.65);
   --color-highlight-stripe: rgba(154, 157, 240, 0.6);
+  --color-unavailable-stripe: rgba(255, 128, 120, 0.32);
+  --color-unavailable-stripe-strong: rgba(255, 128, 120, 0.7);
+  --color-auto-unavailable: rgba(255, 128, 120, 0.16);
+  --color-auto-available: rgba(255, 122, 102, 0.28);
+  --color-heat-floor: var(--color-surface-sunken);
+  --color-heat-text-strong: #2B0D07;
+  --color-highlight-base: #7B7FE6;
+  --shadow-bar: 0 -4px 16px rgba(0, 0, 0, 0.45);
 }
 
 /* 기본 적용 */
