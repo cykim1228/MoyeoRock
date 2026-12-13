@@ -46,7 +46,7 @@ export function AdSlot({ slot, className = '' }: { slot: AdSlotName; className?:
   React.useEffect(() => {
     const timer = window.setTimeout(() => {
       const today = new Date().toLocaleDateString('sv-SE');
-      const direct = DIRECT_ADS.filter((ad) => (!ad.from || ad.from <= today) && (!ad.until || today <= ad.until));
+      const direct = DIRECT_ADS.filter((ad) => ad.href && (!ad.from || ad.from <= today) && (!ad.until || today <= ad.until));
       const unit = ADSENSE.client ? ADSENSE.slots[slot] : undefined;
       const choice = pick<'adsense' | { ad: BannerAd; external: boolean }>([
         ...direct.map((ad) => ({ ad: { ...ad, href: withSource(ad.href, slot) }, external: true })),
@@ -121,7 +121,7 @@ export function AdSlot({ slot, className = '' }: { slot: AdSlotName; className?:
             <source media="(max-width: 767px)" srcSet={chosen.ad.img320} />
             <img onError={() => setBlocked(true)} src={chosen.ad.img728} alt={chosen.ad.alt} width={728} height={90} loading="lazy" decoding="async" className="block w-full h-full object-cover" />
           </picture>
-          <span className="pointer-events-none absolute top-2.5 right-3.5 px-1.5 py-0.5 rounded-pill bg-black/45 text-white text-[10.5px] font-semibold leading-[1.3]">
+          <span className={`pointer-events-none absolute top-2.5 right-3.5 ${chosen.ad.tag728 === 'bottom-left' ? 'md:top-auto md:right-auto md:bottom-2.5 md:left-3.5' : ''} px-1.5 py-0.5 rounded-pill bg-black/45 text-white text-[10.5px] font-semibold leading-[1.3]`}>
             광고
           </span>
         </a>

@@ -6,7 +6,7 @@
  *   ADSENSE    — client 와 칸 이름별 광고 단위 ID 가 있으면 Google AdSense 한 자리.
  *   HOUSE_ADS  — 짠짠의 다른 서비스 배너(이미지는 짠허브 ads/house/).
  * 실제 AdSense 를 켤 때는 짠허브(zzanzzan.vercel.app)의 맨 위 주소에 ads.txt 도 올려야 한다.
- * 짠딜·짠내항공은 각 저장소의 ads.js 에 같은 설정이 따로 있다.
+ * 짠딜·짠내항공은 각 저장소의 spot.js 에 같은 설정이 따로 있다.
  */
 export type AdSlotName = 'landing' | 'status';
 
@@ -16,6 +16,8 @@ export type BannerAd = {
   alt: string;
   img728: string;
   img320: string;
+  /** 넓은 배너(728×90)에서 「광고」 표시를 왼쪽 아래로 옮긴다 (배너 그림이 오른쪽 위를 쓸 때) */
+  tag728?: 'bottom-left';
   /** 직접 광고만: 'YYYY-MM-DD' 기간 */
   from?: string;
   until?: string;
@@ -37,6 +39,15 @@ export const DIRECT_ADS: BannerAd[] = [
     alt: '주상, 인연관 연화가 풀어 드리는 그 사람과 나의 궁합 풀이',
     img728: `${HUB}/ads/jusang/gunghap-728x90.jpg`,
     img320: `${HUB}/ads/jusang/gunghap-320x100.jpg`,
+  },
+  {
+    name: 'Oh, Sheet!',
+    // 출시 전이라 아직 상점 페이지가 없어 Steam 첫 화면으로 보낸다. 상점 주소가 생기면 바꾼다.
+    href: 'https://store.steampowered.com/?utm_source=zzanzzan&utm_medium=banner&utm_campaign=ohsheet',
+    alt: 'Oh, Sheet! 친구를 책상 밖으로 날려 버려! 최대 8명 온라인 종이 난투, Steam 찜하기',
+    img728: `${HUB}/ads/ohsheet/wishlist-728x90.png`,
+    img320: `${HUB}/ads/ohsheet/wishlist-320x100.png`,
+    tag728: 'bottom-left',
   },
 ];
 
