@@ -42,8 +42,7 @@ export const DIRECT_ADS: BannerAd[] = [
   },
   {
     name: 'Oh, Sheet!',
-    // 출시 전이라 아직 상점 페이지가 없어 Steam 첫 화면으로 보낸다. 상점 주소가 생기면 바꾼다.
-    href: 'https://store.steampowered.com/?utm_source=zzanzzan&utm_medium=banner&utm_campaign=ohsheet',
+    href: 'https://store.steampowered.com/app/5485760/Oh_Sheet/?utm_source=zzanzzan&utm_medium=banner&utm_campaign=ohsheet',
     alt: 'Oh, Sheet! 친구를 책상 밖으로 날려 버려! 최대 8명 온라인 종이 난투, Steam 찜하기',
     img728: `${HUB}/ads/ohsheet/wishlist-728x90.png`,
     img320: `${HUB}/ads/ohsheet/wishlist-320x100.png`,
