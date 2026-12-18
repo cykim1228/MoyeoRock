@@ -59,7 +59,7 @@ export function GlobalFooter() {
           className="text-xs"
           style={{ color: 'var(--color-muted)' }}
         >
-          © 2026 ZZANZZAN. Licensed under CC BY 4.0
+          © 2026 ZZANZZAN. Licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.ko" rel="license" className="whitespace-nowrap underline underline-offset-2">CC BY 4.0</a>
         </p>
       </div>
     </footer>
