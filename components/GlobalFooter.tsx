@@ -26,7 +26,7 @@ export function GlobalFooter() {
             모여락은 <span style={{ color: 'var(--color-primary)' }}>짠허브</span>의 서비스예요
           </p>
           <p className="text-xs mt-1" style={{ color: 'var(--color-muted)' }}>
-            짠짠이 필요해서 만든 다른 서비스도 구경해 보세요.
+            짠허브의 다른 서비스도 구경해 보세요.
           </p>
           <ul className="mt-3 flex flex-wrap justify-center gap-2">
             {ZZAN_SERVICES.map((service) => (
@@ -59,7 +59,7 @@ export function GlobalFooter() {
           className="text-xs"
           style={{ color: 'var(--color-muted)' }}
         >
-          © 2026 ZzanZzan All rights reserved.
+          © 2026 ZZANZZAN. Licensed under CC BY 4.0
         </p>
       </div>
     </footer>
